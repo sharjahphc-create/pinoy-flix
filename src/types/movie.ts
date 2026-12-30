@@ -10,9 +10,31 @@ export type SortOption = 'featured' | 'newest' | 'oldest' | 'title';
 
 export type RuntimeFilter = 'over_1h' | 'over_2h' | 'all';
 
-export type ActiveTab = 'browse' | 'watchlist' | 'history' | 'submit';
+export type ActiveTab =
+  | 'browse'
+  | 'channels'
+  | 'watchlist'
+  | 'history'
+  | 'submit';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
+
+export type ChannelCategory = 'studio' | 'network' | 'indie';
+
+export interface OfficialYouTubeChannel {
+  id: string;
+  name: string;
+  category: ChannelCategory;
+  handle?: string;
+  channelId?: string;
+  uploadsPlaylistId?: string;
+  playlistIds?: Array<{ label: string; id: string }>;
+  url: string;
+  searchQuery?: string;
+  matchKeywords: string[];
+  highlights: string;
+  note?: string;
+}
 
 export interface TagalogMovie {
   id: string;
@@ -27,6 +49,7 @@ export interface TagalogMovie {
   channelUrl: string;
   synopsis: string;
   restored?: boolean;
+  posterUrl?: string;
   fallbackArt: string;
   isUserAdded?: boolean;
   addedAt?: string;

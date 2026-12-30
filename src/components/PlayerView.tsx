@@ -512,6 +512,7 @@ export function PlayerView({
                     <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-md border border-[var(--pf-border)] bg-[var(--pf-surface-subtle)]">
                       <MovieArtwork
                         youtubeId={item.youtubeId}
+                        posterUrl={item.posterUrl}
                         title={item.title}
                         fallbackArt={item.fallbackArt}
                       />

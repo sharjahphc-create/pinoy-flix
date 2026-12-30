@@ -19,6 +19,7 @@ interface MetadataPayload {
   channelName: string | null;
   channelUrl: string | null;
   synopsis: string | null;
+  posterUrl: string | null;
   sources: string[];
 }
 
@@ -32,6 +33,27 @@ interface YouTubeSearchResult {
   thumbnailUrl: string;
 }
 
+const TITLE_MATCH_THRESHOLD = 0.7;
+
+const TITLE_NOISE_RE =
+  /\b(?:full\s*tagalog\s*movie|full\s*length\s*movie|full\s*movie|digitally\s*restored|4k\s*restored|restored|remastered|tagalog\s*movie|eng\s*sub|with\s*english\s*subtitles|supercut|official|hd|4k|uhd|c1|fpj'?s|fpj|tba\s*studios|star\s*cinema|regal|viva\s*films)\b/gi;
+
+const STOP_WORDS = new Set(['the', 'a', 'an', 'of', 'and', 'in', 'on', 'at', 'to', 'for', 'with']);
+
+function stripNoiseFromSegment(segment: string): string {
+  return segment
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(
+      /\([^)]*(?:full\s*movie|hd|4k|restored|remastered|tagalog|eng\s*sub|official|19\d\d|20\d\d)[^)]*\)/gi,
+      ' ',
+    )
+    .replace(TITLE_NOISE_RE, ' ')
+    .replace(/\b(?:19[5-9]\d|20[0-3]\d)\b/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s\-:|•/'"‘’“”]+|[\s\-:|•/'"‘’“”]+$/g, '')
+    .trim();
+}
+
 function cleanYouTubeMovieTitle(rawTitle: string): {
   cleanTitle: string;
   extractedYear: number | null;
@@ -42,40 +64,149 @@ function cleanYouTubeMovieTitle(rawTitle: string): {
     extractedYear = Number.parseInt(yearMatch[1], 10);
   }
 
-  let title = rawTitle
-    .replace(/\[[^\]]*\]/g, ' ')
-    .replace(
-      /\([^)]*(?:full\s*movie|hd|4k|restored|tagalog|eng\s*sub|official)[^)]*\)/gi,
-      ' ',
-    )
-    .replace(/\(\s*(?:19[5-9]\d|20[0-3]\d)\s*\)/g, ' ');
+  const normalized = rawTitle
+    .replace(/\s+I\s+I(?:\s+I)*\s+/g, ' | ')
+    .replace(/\s+[-–—]\s+(?=full\s*movie|hd\b|4k\b|restored)/gi, ' | ');
 
-  const splitParts = title.split(
-    /\s*[|•]\s*|\s+-\s+(?:full\s*movie|star\s*cinema|regal|viva|tba)/i,
-  );
-  if (splitParts[0] && splitParts[0].trim().length >= 2) {
-    title = splitParts[0];
+  const rawParts = normalized
+    .split(/\s*[|•]\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  let chosen = '';
+  for (const part of rawParts) {
+    if (/\bfull\s*movie\b/i.test(part)) {
+      const candidate = stripNoiseFromSegment(part);
+      if (candidate.replace(/[^A-Za-z0-9]/g, '').length >= 3) {
+        chosen = candidate;
+        break;
+      }
+    }
   }
 
-  // Handle "MOVIE TITLE: Cast1, Cast2" pattern from Regal Entertainment uploads
-  const colonParts = title.split(':');
-  if (colonParts.length === 2 && colonParts[1].includes(',')) {
-    title = colonParts[0];
+  if (!chosen) {
+    for (const part of rawParts) {
+      const candidate = stripNoiseFromSegment(part);
+      if (candidate.replace(/[^A-Za-z0-9]/g, '').length >= 2) {
+        chosen = candidate;
+        break;
+      }
+    }
   }
 
-  title = title
-    .replace(
-      /\b(?:full\s*tagalog\s*movie|full\s*movie|digitally\s*restored|remastered|tagalog\s*movie|eng\s*sub|with\s*english\s*subtitles)\b/gi,
-      ' ',
-    )
+  if (!chosen) {
+    chosen = stripNoiseFromSegment(rawTitle);
+  }
+
+  if (chosen.includes(':')) {
+    const colonIdx = chosen.indexOf(':');
+    const left = chosen.slice(0, colonIdx).trim();
+    const right = chosen.slice(colonIdx + 1).trim();
+    const subtitleCues =
+      /\b(?:ang|sa|ng|ni|part|book|chapter|volume|edition|special|story|returns|revenge|legend|alamat)\b/i;
+    const words = right.split(/\s+/).filter(Boolean);
+    const nameLike =
+      words.length >= 1 &&
+      words.length <= 5 &&
+      !subtitleCues.test(right) &&
+      /^[A-Z][A-Za-z.'-]*(?:\s+(?:de|del|las|los|la|van|von|[A-Z][A-Za-z.'-]*))*$/.test(right);
+    const nextPart = rawParts[1] ? stripNoiseFromSegment(rawParts[1]) : '';
+    const nextWords = nextPart.split(/\s+/).filter(Boolean);
+    const nextIsActor =
+      Boolean(nextPart) &&
+      nextWords.length >= 2 &&
+      nextWords.length <= 4 &&
+      !/\bfull\s*movie\b/i.test(rawParts[1] ?? '') &&
+      !subtitleCues.test(nextPart);
+    if (left.length >= 2 && (right.includes(',') || right.includes('&') || (nameLike && nextIsActor))) {
+      chosen = left;
+    }
+  }
+
+  chosen = chosen
     .replace(/\s{2,}/g, ' ')
-    .replace(/^[\s\-:|'"‘’“”]+|[\s\-:|'"‘’“”]+$/g, '')
+    .replace(/^[\s\-:|•/'"‘’“”]+|[\s\-:|•/'"‘’“”]+$/g, '')
+    .replace(/\s+(?:HD|4K|UHD)$/i, '')
     .trim();
 
+  if (chosen.length > 4 && chosen === chosen.toUpperCase() && /[A-Z]/.test(chosen)) {
+    const smallWords = new Set(['of', 'and', 'the', 'in', 'on', 'at', 'to', 'ng', 'ni', 'sa', 'ang', 'na']);
+    chosen = chosen
+      .toLowerCase()
+      .split(' ')
+      .map((word, idx) =>
+        idx > 0 && smallWords.has(word)
+          ? word
+          : word.charAt(0).toUpperCase() + word.slice(1),
+      )
+      .join(' ');
+  }
+
   return {
-    cleanTitle: title || rawTitle.trim(),
+    cleanTitle: chosen || rawTitle.trim(),
     extractedYear,
   };
+}
+
+function tokenizeTitle(text: string): string[] {
+  return text
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/['’`]/g, '')
+    .toLowerCase()
+    .match(/[a-z0-9]+/g) ?? [];
+}
+
+function levenshteinSimilarity(a: string, b: string): number {
+  if (a === b) return 1;
+  const maxLen = Math.max(a.length, b.length);
+  if (maxLen === 0) return 1;
+  const dp: number[] = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const temp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      prev = temp;
+    }
+  }
+  return 1 - dp[b.length] / maxLen;
+}
+
+function computeTitleSimilarity(queryTitle: string, candidateTitle: string): number {
+  const qTokens = tokenizeTitle(queryTitle);
+  const cTokens = tokenizeTitle(candidateTitle);
+  if (qTokens.length === 0 || cTokens.length === 0) return 0;
+
+  const qStr = qTokens.join(' ');
+  const cStr = cTokens.join(' ');
+  if (qStr === cStr) return 1;
+
+  const qSig = qTokens.filter((t) => !STOP_WORDS.has(t));
+  const cSig = cTokens.filter((t) => !STOP_WORDS.has(t));
+  const qSet = new Set(qSig.length > 0 ? qSig : qTokens);
+  const cSet = new Set(cSig.length > 0 ? cSig : cTokens);
+
+  let matched = 0;
+  for (const qw of qSet) {
+    if (cSet.has(qw)) {
+      matched += 1;
+    } else {
+      for (const cw of cSet) {
+        if (levenshteinSimilarity(qw, cw) >= 0.84) {
+          matched += 1;
+          break;
+        }
+      }
+    }
+  }
+
+  const recall = matched / qSet.size;
+  const precision = matched / cSet.size;
+  const wordF1 = recall + precision > 0 ? (2 * recall * precision) / (recall + precision) : 0;
+  const charSim = levenshteinSimilarity(qStr, cStr);
+  return Math.max(wordF1, charSim);
 }
 
 function parseIsoDurationToMinutes(iso: string): number | null {
@@ -111,6 +242,7 @@ function cleanWikiValue(raw: string): string {
     .replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, '$1')
     .replace(/'''?/g, '')
     .replace(/\}\}/g, '')
+    .replace(/\|/g, ', ')
     .replace(/^\s*[*#]\s*/gm, ', ')
     .replace(/\s+/g, ' ')
     .replace(/(?:,\s*){2,}/g, ', ')
@@ -315,6 +447,7 @@ async function startServer() {
       channelName: null,
       channelUrl: `https://www.youtube.com/watch?v=${rawId}`,
       synopsis: null,
+      posterUrl: null,
       sources: [],
     };
 
@@ -403,6 +536,7 @@ async function startServer() {
         results?: Array<{
           id: number;
           title?: string;
+          original_title?: string;
           original_language?: string;
           release_date?: string;
           popularity?: number;
@@ -410,20 +544,25 @@ async function startServer() {
       } | null;
 
       const candidates = searchRes?.results ?? [];
-      const normalizedTarget = result.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-      const scored = [...candidates].sort((a, b) => {
-        const score = (c: (typeof candidates)[number]) => {
-          let s = 0;
-          if (c.original_language === 'tl' || c.original_language === 'fil') s += 100;
-          const norm = (c.title ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-          if (norm === normalizedTarget) s += 40;
-          if (titleYear && c.release_date?.startsWith(String(titleYear))) s += 30;
-          s += Math.min(c.popularity ?? 0, 20);
-          return s;
-        };
-        return score(b) - score(a);
-      });
-      const tmdbId = scored[0]?.id;
+      let bestId: number | null = null;
+      let bestScore = -1;
+      for (const c of candidates) {
+        const sim = Math.max(
+          computeTitleSimilarity(result.title, c.title ?? ''),
+          computeTitleSimilarity(result.title, c.original_title ?? ''),
+        );
+        if (sim < TITLE_MATCH_THRESHOLD) continue;
+
+        let s = sim * 100;
+        if (c.original_language === 'tl' || c.original_language === 'fil') s += 45;
+        if (titleYear && c.release_date?.startsWith(String(titleYear))) s += 20;
+        s += Math.min(c.popularity ?? 0, 10);
+        if (s > bestScore) {
+          bestScore = s;
+          bestId = c.id;
+        }
+      }
+      const tmdbId = bestId;
 
       if (tmdbId) {
         const detailsUrl = `https://api.themoviedb.org/3/movie/${tmdbId}?api_key=${encodeURIComponent(
@@ -434,6 +573,8 @@ async function startServer() {
           release_date?: string;
           runtime?: number;
           overview?: string;
+          backdrop_path?: string | null;
+          poster_path?: string | null;
           genres?: Array<{ name: string }>;
           credits?: {
             cast?: Array<{ name: string }>;
@@ -452,6 +593,11 @@ async function startServer() {
           }
           if (details.overview) {
             result.synopsis = details.overview;
+          }
+          if (details.backdrop_path) {
+            result.posterUrl = `https://image.tmdb.org/t/p/w780${details.backdrop_path}`;
+          } else if (details.poster_path) {
+            result.posterUrl = `https://image.tmdb.org/t/p/w500${details.poster_path}`;
           }
           if (details.genres?.length) {
             for (const g of details.genres) {
@@ -489,20 +635,26 @@ async function startServer() {
     if (needsWiki) {
       const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
         `${result.title} Filipino film`,
-      )}&srlimit=1&format=json`;
+      )}&srlimit=8&format=json`;
       const wikiSearch = (await fetchJsonWithTimeout(wikiSearchUrl, 3500)) as {
-        query?: { search?: Array<{ title?: string }> };
+        query?: { search?: Array<{ title?: string; snippet?: string }> };
       } | null;
 
-      let pageTitle = wikiSearch?.query?.search?.[0]?.title;
-      if (!pageTitle) {
-        const broadSearchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
-          `${result.title} film`,
-        )}&srlimit=1&format=json`;
-        const broadSearch = (await fetchJsonWithTimeout(broadSearchUrl, 3500)) as {
-          query?: { search?: Array<{ title?: string }> };
-        } | null;
-        pageTitle = broadSearch?.query?.search?.[0]?.title;
+      let pageTitle: string | undefined;
+      let bestRank = -1;
+      for (const hit of wikiSearch?.query?.search ?? []) {
+        const candidateTitle = hit.title ?? '';
+        const snippet = hit.snippet ?? '';
+        if (!candidateTitle || candidateTitle.toLowerCase().startsWith('list of ')) {
+          continue;
+        }
+        const sim = computeTitleSimilarity(result.title, candidateTitle);
+        if (sim < TITLE_MATCH_THRESHOLD) continue;
+        const rank = sim + (/philippine|filipino/i.test(`${candidateTitle} ${snippet}`) ? 0.25 : 0);
+        if (rank > bestRank) {
+          bestRank = rank;
+          pageTitle = candidateTitle;
+        }
       }
 
       if (pageTitle) {
@@ -526,13 +678,21 @@ async function startServer() {
           description?: string;
         } | null;
 
-        const isFilmArticle = /film|movie|philippine|filipino|directed|starring/i.test(
-          `${summary?.description ?? ''} ${summary?.extract ?? ''}`,
-        );
+        const extractText = (summary?.extract ?? '').trim();
+        const leadText = `${summary?.description ?? ''} ${extractText.slice(0, 240)}`;
+        const isListPage = /^this is (?:a|an) (?:incomplete )?list of/i.test(extractText);
+        const isBioPage =
+          /\b(?:is|was) a(?:n)? (?:filipino|philippine|american|japanese) (?:former )?(?:actor|actress|singer|comedian|politician|model)/i.test(
+            leadText,
+          );
+        const isFilmArticle =
+          !isListPage &&
+          !isBioPage &&
+          /\b(?:film|movie|documentary|cinema)\b/i.test(leadText);
 
         let usedWiki = false;
-        if (isFilmArticle && summary?.extract && !result.synopsis) {
-          result.synopsis = summary.extract.slice(0, 360);
+        if (isFilmArticle && extractText && !result.synopsis) {
+          result.synopsis = extractText.slice(0, 380);
           usedWiki = true;
         }
 
@@ -599,7 +759,7 @@ async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false },
       appType: 'spa',
     });
     app.use(vite.middlewares);

@@ -11,6 +11,7 @@ export interface MovieMetadataResult {
   channelName: string | null;
   channelUrl: string | null;
   synopsis: string | null;
+  posterUrl?: string | null;
   sources: string[];
 }
 

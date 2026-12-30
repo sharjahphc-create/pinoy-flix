@@ -68,6 +68,7 @@ export function SubmitMovieView({
   const [channelName, setChannelName] = useState('');
   const [channelUrl, setChannelUrl] = useState<string | null>(null);
   const [synopsis, setSynopsis] = useState('');
+  const [posterUrl, setPosterUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [lookupStatus, setLookupStatus] = useState<
@@ -114,6 +115,7 @@ export function SubmitMovieView({
         if (meta.channelName) setChannelName(meta.channelName);
         if (meta.channelUrl) setChannelUrl(meta.channelUrl);
         if (meta.synopsis) setSynopsis(meta.synopsis);
+        setPosterUrl(meta.posterUrl ?? null);
 
         const sourceNames = meta.sources.map((s) => {
           if (s === 'youtube-oembed') return 'YouTube';
@@ -238,6 +240,7 @@ export function SubmitMovieView({
       synopsis:
         synopsis.trim() ||
         'User-compiled full-length Tagalog film hosted on YouTube.',
+      posterUrl: posterUrl ?? undefined,
       fallbackArt: getFallbackForGenre(genre),
       isUserAdded: true,
       addedAt: new Date().toISOString(),
@@ -648,6 +651,7 @@ export function SubmitMovieView({
                 {parsedId ? (
                   <MovieArtwork
                     youtubeId={parsedId}
+                    posterUrl={posterUrl ?? undefined}
                     title={title.trim() || 'Preview Film'}
                     fallbackArt={getFallbackForGenre(genre)}
                   />

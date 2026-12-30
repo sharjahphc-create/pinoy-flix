@@ -1,5 +1,8 @@
 {
   "name": "Pinoy Flix",
   "description": "Curated directory and player for full-length Tagalog movies officially hosted on YouTube.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

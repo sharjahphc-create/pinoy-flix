@@ -430,6 +430,231 @@ async function startServer() {
     res.json({ results });
   });
 
+  app.get('/api/discover-movies', async (req: Request, res: Response) => {
+    const ytKey = process.env.YOUTUBE_API_KEY?.trim();
+    if (!ytKey) {
+      res.json({ configured: false, discovered: [] });
+      return;
+    }
+
+    const rawMax = Number.parseInt(String(req.query.maxPerChannel ?? '5'), 10);
+    const maxPerChannel = Number.isFinite(rawMax)
+      ? Math.min(Math.max(rawMax, 1), 10)
+      : 5;
+
+    const studioQueries: Array<{
+      name: string;
+      channelUrl: string;
+      channelId?: string;
+      playlistId?: string;
+      query?: string;
+    }> = [
+      {
+        name: 'ABS-CBN Star Cinema',
+        channelUrl: 'https://www.youtube.com/@ABSCBNStarCinema',
+        channelId: 'UC1D36wr10qyCfisHulZ5G8Q',
+      },
+      {
+        name: 'VIVA Films',
+        channelUrl: 'https://www.youtube.com/@VIVAFilms',
+        playlistId: 'PL909iyocC7rQCDTXqwXibfuQWMNZXbAQZ',
+      },
+      {
+        name: 'Regal Entertainment, Inc.',
+        channelUrl: 'https://www.youtube.com/@RegalEntertainmentInc',
+        query: 'Regal Entertainment full movie tagalog',
+      },
+      {
+        name: 'OctoArts Films',
+        channelUrl: 'https://www.youtube.com/@octoartsfilms',
+        query: 'OctoArts Films full movie tagalog',
+      },
+      {
+        name: 'FPJ Productions',
+        channelUrl: 'https://www.youtube.com/@fpjproductions',
+        query: 'FPJ Productions full movie',
+      },
+      {
+        name: 'TBA Studios',
+        channelUrl: 'https://www.youtube.com/@TBAStudios',
+        query: 'TBA Studios full movie',
+      },
+      {
+        name: 'Cinema One',
+        channelUrl: 'https://www.youtube.com/@CinemaOne',
+        query: 'Cinema One full movie digitally restored',
+      },
+      {
+        name: 'SOLAR WATCH NOW',
+        channelUrl: 'https://www.youtube.com/@Solar_Watch_Now',
+        query: 'Solar Watch Now full movie tagalog',
+      },
+    ];
+
+    const allowChannelKeywords = [
+      'star cinema',
+      'abs-cbn',
+      'viva films',
+      'regal',
+      'octoarts',
+      'fpj',
+      'tba studios',
+      'cinema one',
+      'cinemo',
+      'solar',
+      'iwanttfc',
+      'kip oebanda',
+    ];
+
+    const candidateMap = new Map<
+      string,
+      { fallbackChannelName: string; fallbackChannelUrl: string }
+    >();
+
+    for (const studio of studioQueries) {
+      if (studio.playlistId) {
+        const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=${maxPerChannel}&playlistId=${encodeURIComponent(
+          studio.playlistId,
+        )}&key=${encodeURIComponent(ytKey)}`;
+        const plData = (await fetchJsonWithTimeout(plUrl)) as {
+          items?: Array<{
+            contentDetails?: { videoId?: string };
+          }>;
+        } | null;
+        for (const item of plData?.items ?? []) {
+          const id = item.contentDetails?.videoId;
+          if (id && /^[A-Za-z0-9_-]{11}$/.test(id) && !candidateMap.has(id)) {
+            candidateMap.set(id, {
+              fallbackChannelName: studio.name,
+              fallbackChannelUrl: studio.channelUrl,
+            });
+          }
+        }
+        continue;
+      }
+
+      const searchParams = new URLSearchParams({
+        part: 'snippet',
+        type: 'video',
+        videoDuration: 'long',
+        videoEmbeddable: 'true',
+        order: 'date',
+        maxResults: String(maxPerChannel),
+        key: ytKey,
+      });
+      if (studio.channelId) {
+        searchParams.set('channelId', studio.channelId);
+        searchParams.set('q', 'full movie');
+      } else if (studio.query) {
+        searchParams.set('q', studio.query);
+      }
+
+      const searchUrl = `https://www.googleapis.com/youtube/v3/search?${searchParams.toString()}`;
+      const searchData = (await fetchJsonWithTimeout(searchUrl)) as {
+        items?: Array<{
+          id?: { videoId?: string };
+          snippet?: { channelTitle?: string };
+        }>;
+      } | null;
+
+      for (const item of searchData?.items ?? []) {
+        const id = item.id?.videoId;
+        const chTitle = (item.snippet?.channelTitle ?? '').toLowerCase();
+        if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id) || candidateMap.has(id)) {
+          continue;
+        }
+        if (
+          !studio.channelId &&
+          !allowChannelKeywords.some((kw) => chTitle.includes(kw))
+        ) {
+          continue;
+        }
+        candidateMap.set(id, {
+          fallbackChannelName: item.snippet?.channelTitle || studio.name,
+          fallbackChannelUrl: studio.channelUrl,
+        });
+      }
+    }
+
+    const allIds = Array.from(candidateMap.keys());
+    const discovered: Array<{
+      youtubeId: string;
+      title: string;
+      year: number | null;
+      runtimeMinutes: number;
+      channelName: string;
+      channelUrl: string;
+      restored: boolean;
+    }> = [];
+
+    for (let i = 0; i < allIds.length; i += 50) {
+      const chunk = allIds.slice(i, i + 50);
+      const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id=${encodeURIComponent(
+        chunk.join(','),
+      )}&key=${encodeURIComponent(ytKey)}`;
+      const detailsData = (await fetchJsonWithTimeout(detailsUrl)) as {
+        items?: Array<{
+          id?: string;
+          snippet?: {
+            title?: string;
+            channelTitle?: string;
+            publishedAt?: string;
+          };
+          contentDetails?: { duration?: string };
+          status?: { embeddable?: boolean };
+        }>;
+      } | null;
+
+      for (const item of detailsData?.items ?? []) {
+        const id = item.id;
+        if (!id || item.status?.embeddable === false) continue;
+        const runtimeMinutes = item.contentDetails?.duration
+          ? parseIsoDurationToMinutes(item.contentDetails.duration)
+          : null;
+        if (!runtimeMinutes || runtimeMinutes <= 60) continue;
+
+        const rawTitle = item.snippet?.title ?? '';
+        const chTitle = item.snippet?.channelTitle ?? '';
+        const chLower = chTitle.toLowerCase();
+        if (
+          !allowChannelKeywords.some((kw) => chLower.includes(kw)) ||
+          /\b(?:telugu|hindi|bhojpuri|tamil|malayalam|kannada|punjabi|supercut|marathon|compilation|trailer|teaser|full\s*episode)\b/i.test(
+            `${rawTitle} ${chTitle}`,
+          )
+        ) {
+          continue;
+        }
+
+        const fallback = candidateMap.get(id);
+        const { cleanTitle, extractedYear } = cleanYouTubeMovieTitle(rawTitle);
+        if (!cleanTitle || cleanTitle.length < 2) continue;
+
+        const publishedYear = item.snippet?.publishedAt
+          ? Number.parseInt(item.snippet.publishedAt.slice(0, 4), 10)
+          : null;
+
+        discovered.push({
+          youtubeId: id,
+          title: cleanTitle,
+          year:
+            extractedYear ??
+            (publishedYear && Number.isFinite(publishedYear)
+              ? publishedYear
+              : null),
+          runtimeMinutes,
+          channelName:
+            chTitle || fallback?.fallbackChannelName || 'Official Studio',
+          channelUrl:
+            fallback?.fallbackChannelUrl ||
+            `https://www.youtube.com/watch?v=${id}`,
+          restored: /restor|remaster|4k/i.test(rawTitle),
+        });
+      }
+    }
+
+    res.json({ configured: true, discovered });
+  });
+
   app.get('/api/metadata', async (req: Request, res: Response) => {
     const rawId = typeof req.query.youtubeId === 'string' ? req.query.youtubeId.trim() : '';
     if (!/^[A-Za-z0-9_-]{11}$/.test(rawId)) {

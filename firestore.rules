@@ -1,0 +1,265 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMovieId(id) {
+      return id is string && id.size() >= 6 && id.size() <= 20 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == '143eury@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalUrl(data, field) {
+      return !(field in data) || (data[field] is string && data[field].size() <= 400);
+    }
+
+    function isValidMovie(data) {
+      return data.keys().hasAll([
+          'youtubeId',
+          'title',
+          'year',
+          'runtimeMinutes',
+          'genre',
+          'director',
+          'cast',
+          'channelName',
+          'channelUrl',
+          'synopsis',
+          'restored',
+          'source',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'youtubeId',
+          'title',
+          'year',
+          'runtimeMinutes',
+          'genre',
+          'director',
+          'cast',
+          'channelName',
+          'channelUrl',
+          'synopsis',
+          'restored',
+          'posterUrl',
+          'backdropUrl',
+          'source',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidMovieId(data.youtubeId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.year is int && data.year >= 1930 && data.year <= 2030 &&
+        data.runtimeMinutes is int && data.runtimeMinutes >= 1 && data.runtimeMinutes <= 500 &&
+        data.genre in ['Romance', 'Drama', 'Comedy', 'Action', 'Horror'] &&
+        data.director is string && data.director.size() >= 1 && data.director.size() <= 120 &&
+        data.cast is list && data.cast.size() >= 1 && data.cast.size() <= 12 &&
+        data.cast[0] is string && data.cast[0].size() >= 1 && data.cast[0].size() <= 100 &&
+        data.channelName is string && data.channelName.size() >= 1 && data.channelName.size() <= 100 &&
+        data.channelUrl is string && data.channelUrl.size() >= 1 && data.channelUrl.size() <= 300 &&
+        data.synopsis is string && data.synopsis.size() >= 1 && data.synopsis.size() <= 1000 &&
+        data.restored is bool &&
+        isOptionalUrl(data, 'posterUrl') &&
+        isOptionalUrl(data, 'backdropUrl') &&
+        data.source is string && data.source.size() >= 1 && data.source.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogMeta(data) {
+      return data.keys().hasAll([
+          'movieCount',
+          'lastSyncAdded',
+          'lastSyncSource',
+          'lastSyncedAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'movieCount',
+          'lastSyncAdded',
+          'lastSyncSource',
+          'lastSyncedAt',
+          'updatedAt'
+        ]) &&
+        data.movieCount is int && data.movieCount >= 0 && data.movieCount <= 100000 &&
+        data.lastSyncAdded is int && data.lastSyncAdded >= 0 && data.lastSyncAdded <= 10000 &&
+        data.lastSyncSource is string && data.lastSyncSource.size() >= 1 && data.lastSyncSource.size() <= 60 &&
+        data.lastSyncedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWatchlistItem(data) {
+      return data.keys().hasAll(['ownerId', 'movieId', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'movieId', 'createdAt']) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.movieId) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidProgressEntry(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'movieId',
+          'currentSeconds',
+          'durationSeconds',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'movieId',
+          'currentSeconds',
+          'durationSeconds',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.movieId) &&
+        data.currentSeconds is number && data.currentSeconds >= 0 && data.currentSeconds <= 86400 &&
+        data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+        data.updatedAt is timestamp;
+    }
+
+    // Admin registry (read self only; write forbidden from clients)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Public read-only movie catalog; verified admin-only mutations
+    match /movies/{movieId} {
+      allow get: if isValidMovieId(movieId);
+      allow list: if resource.data.runtimeMinutes > 0;
+
+      allow create: if isAdmin() &&
+        isValidMovieId(movieId) &&
+        isValidMovie(incoming()) &&
+        incoming().youtubeId == movieId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidMovie(incoming()) &&
+        isAdmin() &&
+        isValidMovieId(movieId) &&
+        incoming().youtubeId == existing().youtubeId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'year',
+          'runtimeMinutes',
+          'genre',
+          'director',
+          'cast',
+          'channelName',
+          'channelUrl',
+          'synopsis',
+          'restored',
+          'posterUrl',
+          'backdropUrl',
+          'source',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidMovieId(movieId);
+    }
+
+    // Single catalog sync metadata document
+    match /meta/catalog {
+      allow get: if true;
+      allow list, delete: if false;
+
+      allow create: if isAdmin() &&
+        isValidCatalogMeta(incoming()) &&
+        incoming().lastSyncedAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidCatalogMeta(incoming()) &&
+        isAdmin() &&
+        incoming().lastSyncedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'movieCount',
+          'lastSyncAdded',
+          'lastSyncSource',
+          'lastSyncedAt',
+          'updatedAt'
+        ]);
+    }
+
+    // Per-user private watchlist items
+    match /users/{userId}/watchlist/{movieId} {
+      allow get: if isOwner(userId) && isValidId(movieId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isOwner(userId) &&
+        isValidId(movieId) &&
+        isValidWatchlistItem(incoming()) &&
+        incoming().movieId == movieId &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(movieId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Per-user private playback progress
+    match /users/{userId}/progress/{movieId} {
+      allow get: if isOwner(userId) && isValidId(movieId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isOwner(userId) &&
+        isValidId(movieId) &&
+        isValidProgressEntry(incoming()) &&
+        incoming().movieId == movieId &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidProgressEntry(incoming()) &&
+        isOwner(userId) &&
+        isValidId(movieId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().movieId == existing().movieId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'currentSeconds',
+          'durationSeconds',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(movieId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

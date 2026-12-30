@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   BookmarkCheck,
   Clock,
   Film,
+  LogIn,
+  LogOut,
   Monitor,
   Moon,
   Play,
@@ -17,6 +19,12 @@ import {
   X,
 } from 'lucide-react';
 import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import {
   DRAMA_STILL_ART,
   HERO_BANNER_ART,
   INITIAL_MOVIES,
@@ -24,10 +32,24 @@ import {
   THRILLER_STILL_ART,
   formatRuntime,
 } from './data/movies';
+import { auth, googleProvider } from './firebase';
+import {
+  addMovieToFirestoreCatalog,
+  fetchFirestoreCatalog,
+  isAdminUser,
+  loadUserCloudState,
+  removeCloudProgressItem,
+  removeCloudWatchlistItem,
+  saveCloudProgressItem,
+  saveCloudWatchlistItem,
+  syncCatalogToFirestore,
+  type CatalogMeta,
+} from './services/catalogSync';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { MovieArtwork } from './components/MovieArtwork';
 import { MovieCard } from './components/MovieCard';
 import { PosterShelf } from './components/PosterShelf';
+import { CatalogSyncPanel } from './components/CatalogSyncPanel';
 import { ChannelsView } from './components/ChannelsView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -127,6 +149,161 @@ export function App() {
   }, [themePref]);
 
   const [cachedMovies, setCachedMovies] = useState<TagalogMovie[]>([]);
+  const [firestoreMovies, setFirestoreMovies] = useState<TagalogMovie[]>([]);
+  const [firestoreLoaded, setFirestoreLoaded] = useState(false);
+  const [catalogMeta, setCatalogMeta] = useState<CatalogMeta | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncStatusMessage, setSyncStatusMessage] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  const autoSyncAttemptedRef = useRef(false);
+  const lastCloudProgressSaveRef = useRef<Record<string, number>>({});
+  const isAdmin = isAdminUser(currentUser);
+
+  const refreshFirestoreCatalog = useCallback(async () => {
+    try {
+      const { movies, meta } = await fetchFirestoreCatalog();
+      setFirestoreMovies(movies);
+      setCatalogMeta(meta);
+      return { movies, meta };
+    } catch {
+      return null;
+    } finally {
+      setFirestoreLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshFirestoreCatalog();
+  }, [refreshFirestoreCatalog]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      setAuthReady(true);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Load user cloud watchlist and playback progress when signed in with verified Google email
+  useEffect(() => {
+    if (!authReady || !currentUser || !currentUser.emailVerified) return;
+    let active = true;
+    loadUserCloudState(currentUser.uid)
+      .then(({ watchlistIds: cloudWl, progress: cloudProgress }) => {
+        if (!active) return;
+        if (cloudWl.length > 0) {
+          setWatchlistIds((prev) => Array.from(new Set([...cloudWl, ...prev])));
+        }
+        if (Object.keys(cloudProgress).length > 0) {
+          setPlaybackProgress((prev) => ({ ...prev, ...cloudProgress }));
+        }
+      })
+      .catch(() => {
+        // Keep localStorage state if cloud load fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [authReady, currentUser, setWatchlistIds, setPlaybackProgress]);
+
+  const runCatalogSync = useCallback(
+    async (mode: 'auto' | 'manual') => {
+      setIsSyncing(true);
+      setSyncError(null);
+      setSyncStatusMessage(
+        mode === 'auto'
+          ? 'Checking for newly released full movies...'
+          : 'Starting catalog sync...',
+      );
+      try {
+        const result = await syncCatalogToFirestore({
+          mode,
+          onStatus: (msg) => setSyncStatusMessage(msg),
+        });
+        await refreshFirestoreCatalog();
+        if (result.addedCount > 0 || result.updatedCount > 0) {
+          setSyncStatusMessage(
+            `Synced ${result.totalMovies} films (+${result.addedCount} new${
+              result.updatedCount > 0 ? `, ${result.updatedCount} updated` : ''
+            }).`,
+          );
+        } else {
+          setSyncStatusMessage(`Catalog is up to date (${result.totalMovies} films).`);
+        }
+      } catch (err) {
+        let message = 'Catalog sync failed. Please try again.';
+        if (err instanceof Error) {
+          try {
+            const parsed = JSON.parse(err.message) as { error?: string };
+            if (parsed?.error) message = parsed.error;
+          } catch {
+            message = err.message;
+          }
+        }
+        setSyncError(message);
+        setSyncStatusMessage(null);
+      } finally {
+        setIsSyncing(false);
+      }
+    },
+    [refreshFirestoreCatalog],
+  );
+
+  // Automatic background sync for verified admin: runs once per session when DB is empty or >12h old
+  useEffect(() => {
+    if (
+      !authReady ||
+      !firestoreLoaded ||
+      !isAdmin ||
+      isSyncing ||
+      autoSyncAttemptedRef.current
+    ) {
+      return;
+    }
+
+    const twelveHoursMs = 12 * 60 * 60 * 1000;
+    const lastSyncTime = catalogMeta?.lastSyncedAt
+      ? Date.parse(catalogMeta.lastSyncedAt)
+      : 0;
+    const isStale =
+      firestoreMovies.length === 0 ||
+      !lastSyncTime ||
+      Date.now() - lastSyncTime > twelveHoursMs;
+
+    if (isStale) {
+      autoSyncAttemptedRef.current = true;
+      void runCatalogSync('auto');
+    }
+  }, [
+    authReady,
+    firestoreLoaded,
+    isAdmin,
+    isSyncing,
+    firestoreMovies.length,
+    catalogMeta,
+    runCatalogSync,
+  ]);
+
+  const handleSignIn = useCallback(async () => {
+    setSyncError(null);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      setSyncError(
+        err instanceof Error ? err.message : 'Google sign-in was cancelled.',
+      );
+    }
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    autoSyncAttemptedRef.current = false;
+    setSyncStatusMessage(null);
+    setSyncError(null);
+    await signOut(auth);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -197,16 +374,21 @@ export function App() {
   }, []);
 
   const allMovies = useMemo(() => {
-    const cachedByYtId = new Map<string, TagalogMovie>();
+    const fallbackByYtId = new Map<string, TagalogMovie>();
     for (const cm of cachedMovies) {
-      cachedByYtId.set(cm.youtubeId, cm);
+      fallbackByYtId.set(cm.youtubeId, cm);
     }
     const seenIds = new Set<string>();
     const combined: TagalogMovie[] = [];
-    for (const movie of [...customMovies, ...INITIAL_MOVIES, ...cachedMovies]) {
+    for (const movie of [
+      ...customMovies,
+      ...firestoreMovies,
+      ...INITIAL_MOVIES,
+      ...cachedMovies,
+    ]) {
       if (seenIds.has(movie.youtubeId)) continue;
       seenIds.add(movie.youtubeId);
-      const cached = cachedByYtId.get(movie.youtubeId);
+      const cached = fallbackByYtId.get(movie.youtubeId);
       combined.push(
         cached && (!movie.posterUrl || !movie.backdropUrl)
           ? {
@@ -218,7 +400,7 @@ export function App() {
       );
     }
     return combined;
-  }, [customMovies, cachedMovies]);
+  }, [customMovies, firestoreMovies, cachedMovies]);
 
   const movieById = useMemo(() => {
     const map = new Map<string, TagalogMovie>();
@@ -365,6 +547,24 @@ export function App() {
         query: 'Cinema One',
         matches: (ch: string) => ch.includes('cinema one'),
       },
+      {
+        name: 'OctoArts Films',
+        subtitle: 'Classic Filipino action, comedy, and drama staples',
+        query: 'OctoArts',
+        matches: (ch: string) => ch.includes('octoarts'),
+      },
+      {
+        name: 'SOLAR WATCH NOW',
+        subtitle: 'Curated Philippine cinema from the Solar library',
+        query: 'SOLAR',
+        matches: (ch: string) => ch.includes('solar'),
+      },
+      {
+        name: 'CineMo',
+        subtitle: 'Action-packed favorites and comedy classics',
+        query: 'CineMo',
+        matches: (ch: string) => ch.includes('cinemo'),
+      },
     ];
 
     return definitions
@@ -396,11 +596,19 @@ export function App() {
   };
 
   const handleToggleSave = (movieId: string) => {
+    const willSave = !watchlistIds.includes(movieId);
     setWatchlistIds((prev) =>
       prev.includes(movieId)
         ? prev.filter((id) => id !== movieId)
         : [movieId, ...prev],
     );
+    if (currentUser?.emailVerified) {
+      if (willSave) {
+        void saveCloudWatchlistItem(currentUser.uid, movieId).catch(() => {});
+      } else {
+        void removeCloudWatchlistItem(currentUser.uid, movieId).catch(() => {});
+      }
+    }
   };
 
   const handleAddMovie = (newMovie: TagalogMovie) => {
@@ -411,6 +619,11 @@ export function App() {
       { movieId: newMovie.id, watchedAt: new Date().toISOString() },
       ...prev,
     ]);
+    if (isAdmin) {
+      void addMovieToFirestoreCatalog(newMovie)
+        .then(() => refreshFirestoreCatalog())
+        .catch(() => {});
+    }
   };
 
   const handleProgressUpdate = useCallback(
@@ -431,8 +644,27 @@ export function App() {
           },
         };
       });
+
+      if (currentUser?.emailVerified) {
+        if (currentSeconds <= 0) {
+          delete lastCloudProgressSaveRef.current[movieId];
+          void removeCloudProgressItem(currentUser.uid, movieId).catch(() => {});
+          return;
+        }
+        const now = Date.now();
+        const lastSaved = lastCloudProgressSaveRef.current[movieId] ?? 0;
+        if (now - lastSaved >= 15000) {
+          lastCloudProgressSaveRef.current[movieId] = now;
+          void saveCloudProgressItem(
+            currentUser.uid,
+            movieId,
+            currentSeconds,
+            durationSeconds,
+          ).catch(() => {});
+        }
+      }
     },
-    [setPlaybackProgress],
+    [setPlaybackProgress, currentUser],
   );
 
   const handleDeleteCustomMovie = (movieId: string) => {
@@ -570,8 +802,42 @@ export function App() {
             })}
           </div>
 
+          {authReady && (
+            currentUser ? (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-2.5 py-2">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-[var(--pf-text-ink)]">
+                    {currentUser.displayName || currentUser.email}
+                  </p>
+                  <p className="truncate text-[10px] text-[var(--pf-text-muted)]">
+                    {isAdmin ? 'Catalog admin' : 'Synced account'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--pf-text-muted)] hover:bg-[var(--pf-surface-subtle)] hover:text-[var(--pf-text-ink)]"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void handleSignIn()}
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+              >
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sign in</span>
+              </button>
+            )
+          )}
+
           <p className="px-1 font-mono-tabular text-[11px] text-[var(--pf-text-muted)]">
             {allMovies.length} full films indexed
+            {firestoreMovies.length > 0 ? ' · Cloud' : ''}
           </p>
         </div>
       </aside>
@@ -636,6 +902,21 @@ export function App() {
               movies={allMovies}
               onFilterByChannel={handleFilterByChannel}
               onGoToSubmit={() => handleTabChange('submit')}
+              syncPanel={
+                <CatalogSyncPanel
+                  user={currentUser}
+                  authReady={authReady}
+                  isAdmin={isAdmin}
+                  firestoreMovieCount={firestoreMovies.length}
+                  catalogMeta={catalogMeta}
+                  isSyncing={isSyncing}
+                  syncStatusMessage={syncStatusMessage}
+                  syncError={syncError}
+                  onSignIn={() => void handleSignIn()}
+                  onSignOut={() => void handleSignOut()}
+                  onSyncNow={() => void runCatalogSync('manual')}
+                />
+              }
             />
           ) : activeTab === 'submit' ? (
             <SubmitMovieView

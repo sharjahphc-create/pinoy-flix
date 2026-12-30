@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ExternalLink, Filter, PlusSquare, Tv } from 'lucide-react';
 import {
   CHANNEL_CATEGORY_LABELS,
@@ -9,6 +10,7 @@ interface ChannelsViewProps {
   movies: TagalogMovie[];
   onFilterByChannel: (query: string) => void;
   onGoToSubmit: () => void;
+  syncPanel?: ReactNode;
 }
 
 const CATEGORY_ORDER: ChannelCategory[] = ['studio', 'network', 'indie'];
@@ -27,6 +29,7 @@ export function ChannelsView({
   movies,
   onFilterByChannel,
   onGoToSubmit,
+  syncPanel,
 }: ChannelsViewProps) {
   return (
     <section aria-label="Official Studios" className="space-y-8">
@@ -50,6 +53,8 @@ export function ChannelsView({
           <span>Add Title</span>
         </button>
       </div>
+
+      {syncPanel}
 
       {CATEGORY_ORDER.map((category) => {
         const meta = CHANNEL_CATEGORY_LABELS[category];

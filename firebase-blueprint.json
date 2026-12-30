@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "Movie": {
+      "title": "Movie",
+      "description": "A verified full-length Tagalog movie entry stored in the Pinoy Flix Firestore catalog, keyed by its YouTube video ID for automatic deduplication.",
+      "type": "object",
+      "properties": {
+        "youtubeId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique video identifier used as the document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Cleaned movie title."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Release year between 1930 and 2030."
+        },
+        "runtimeMinutes": {
+          "type": "integer",
+          "description": "Runtime in minutes (1 to 500)."
+        },
+        "genre": {
+          "type": "string",
+          "enum": ["Romance", "Drama", "Comedy", "Action", "Horror"],
+          "description": "Primary film genre."
+        },
+        "director": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Film director name."
+        },
+        "cast": {
+          "type": "array",
+          "description": "Up to 12 lead cast member names."
+        },
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Official studio or archive name."
+        },
+        "channelUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Official studio URL."
+        },
+        "synopsis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Short movie synopsis."
+        },
+        "restored": {
+          "type": "boolean",
+          "description": "Whether the film is a digitally restored classic."
+        },
+        "posterUrl": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional TMDB vertical 2:3 poster URL (w500)."
+        },
+        "backdropUrl": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional TMDB widescreen 16:9 backdrop URL (w780)."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Origin of the catalog sync entry (e.g. cache-seed, auto-discover, manual)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the movie was first added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the movie was last updated."
+        }
+      },
+      "required": [
+        "youtubeId",
+        "title",
+        "year",
+        "runtimeMinutes",
+        "genre",
+        "director",
+        "cast",
+        "channelName",
+        "channelUrl",
+        "synopsis",
+        "restored",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogMeta": {
+      "title": "CatalogMeta",
+      "description": "Sync status metadata for the automatic Firestore movie catalog.",
+      "type": "object",
+      "properties": {
+        "movieCount": {
+          "type": "integer",
+          "description": "Total number of movies after the last sync."
+        },
+        "lastSyncAdded": {
+          "type": "integer",
+          "description": "Number of new movies added during the most recent sync."
+        },
+        "lastSyncSource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Source description for the latest sync."
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last completed sync."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the document update."
+        }
+      },
+      "required": [
+        "movieCount",
+        "lastSyncAdded",
+        "lastSyncSource",
+        "lastSyncedAt",
+        "updatedAt"
+      ]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "A movie saved to a signed-in user's personal watchlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "movieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the saved movie."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved."
+        }
+      },
+      "required": ["ownerId", "movieId", "createdAt"]
+    },
+    "PlaybackProgressEntry": {
+      "title": "PlaybackProgressEntry",
+      "description": "Saved playback resume timestamp for a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "movieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the movie being watched."
+        },
+        "currentSeconds": {
+          "type": "number",
+          "description": "Current playback position in seconds."
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Total video duration in seconds."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress was last saved."
+        }
+      },
+      "required": [
+        "ownerId",
+        "movieId",
+        "currentSeconds",
+        "durationSeconds",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/movies/{movieId}": {
+      "schema": { "$ref": "#/entities/Movie" },
+      "description": "Public read-only Tagalog movie catalog. Admin-only writes for automatic and manual catalog syncing."
+    },
+    "/meta/catalog": {
+      "schema": { "$ref": "#/entities/CatalogMeta" },
+      "description": "Single metadata document tracking catalog count and last automatic sync timestamp."
+    },
+    "/users/{userId}/watchlist/{movieId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "Per-user private watchlist items synced across devices."
+    },
+    "/users/{userId}/progress/{movieId}": {
+      "schema": { "$ref": "#/entities/PlaybackProgressEntry" },
+      "description": "Per-user private playback resume timestamps synced across devices."
+    }
+  }
+}

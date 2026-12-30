@@ -1,14 +1,14 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
-  Eye,
-  EyeOff,
   ExternalLink,
   FastForward,
   Info,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   RotateCcw,
@@ -17,6 +17,7 @@ import {
   Trash2,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import {
   formatRuntime,
@@ -57,6 +58,7 @@ interface YouTubeNamespace {
     },
   ) => YouTubePlayerInstance;
   PlayerState?: {
+    ENDED: number;
     PLAYING: number;
   };
 }
@@ -127,10 +129,8 @@ export function PlayerView({
   onBack,
   onDeleteCustom,
 }: PlayerViewProps) {
-  const [showDetails, setShowDetails] = useLocalStorage<boolean>(
-    'pinoyflix_player_details_v1',
-    false,
-  );
+  const [showDetails, setShowDetails] = useState(false);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [sponsorBlockEnabled, setSponsorBlockEnabled] = useLocalStorage<boolean>(
     'pinoyflix_sponsorblock_v1',
     true,
@@ -140,17 +140,19 @@ export function PlayerView({
     'loading',
   );
   const [lastSkippedLabel, setLastSkippedLabel] = useState<string | null>(null);
-  const [playerReady, setPlayerReady] = useState<boolean>(false);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [isMuted, setIsMuted] = useState<boolean>(false);
-  const [currentTimeSec, setCurrentTimeSec] = useState<number>(0);
-  const [durationSec, setDurationSec] = useState<number>(
+  const [playerReady, setPlayerReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isEnded, setIsEnded] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [currentTimeSec, setCurrentTimeSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(
     Math.max(movie.runtimeMinutes * 60, 0),
   );
-  const [resumeNoticeSeconds, setResumeNoticeSeconds] = useState<number | null>(
-    savedProgressSeconds >= 30 ? savedProgressSeconds : null,
-  );
+  const [dismissedUpNext, setDismissedUpNext] = useState(false);
+  const [autoplayCancelled, setAutoplayCancelled] = useState(false);
+  const [countdownSec, setCountdownSec] = useState(10);
 
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const rawId = useId();
   const iframeDomId = `pf-yt-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}-${movie.youtubeId}`;
   const playerRef = useRef<YouTubePlayerInstance | null>(null);
@@ -160,30 +162,127 @@ export function PlayerView({
   const savedSecondsRef = useRef<number>(savedProgressSeconds);
   const hasResumedRef = useRef<boolean>(false);
   const onProgressUpdateRef = useRef(onProgressUpdate);
+  const onSelectMovieRef = useRef(onSelectMovie);
 
   segmentsRef.current = segments;
   sbEnabledRef.current = sponsorBlockEnabled;
   onProgressUpdateRef.current = onProgressUpdate;
+  onSelectMovieRef.current = onSelectMovie;
 
   const baseEmbedUrl = getYouTubeEmbedUrl(movie.youtubeId);
   const embedUrl = `${baseEmbedUrl}${baseEmbedUrl.includes('?') ? '&' : '?'}autoplay=1`;
   const watchUrl = getYouTubeWatchUrl(movie.youtubeId);
+  const nextMovie = relatedMovies[0] ?? null;
+  const moreRecommendations = relatedMovies.slice(1, 5);
 
+  const remainingSeconds =
+    durationSec > 0 ? Math.max(0, durationSec - currentTimeSec) : Infinity;
+  const showNearEndCard =
+    !isEnded &&
+    !dismissedUpNext &&
+    !showDetails &&
+    Boolean(nextMovie) &&
+    durationSec >= 120 &&
+    currentTimeSec >= 30 &&
+    remainingSeconds <= 45;
+
+  const exitNativeFullscreen = useCallback(async () => {
+    try {
+      const orientation = screen.orientation as ScreenOrientation & {
+        unlock?: () => void;
+      };
+      orientation?.unlock?.();
+    } catch {
+      // Orientation unlock unsupported
+    }
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        // Ignore exit fullscreen error
+      }
+    }
+  }, []);
+
+  const handleToggleFullscreen = useCallback(async () => {
+    const el = shellRef.current;
+    if (!el) return;
+
+    if (document.fullscreenElement) {
+      await exitNativeFullscreen();
+      return;
+    }
+
+    try {
+      await el.requestFullscreen?.();
+      try {
+        const orientation = screen.orientation as ScreenOrientation & {
+          lock?: (mode: 'landscape') => Promise<void>;
+        };
+        await orientation?.lock?.('landscape');
+      } catch {
+        // Landscape lock unsupported on iOS/desktop
+      }
+    } catch {
+      // Stay in full-viewport cinema overlay fallback
+    }
+  }, [exitNativeFullscreen]);
+
+  const handleBackClick = useCallback(() => {
+    void exitNativeFullscreen();
+    onBack();
+  }, [exitNativeFullscreen, onBack]);
+
+  // Lock background page scroll while fullscreen player is mounted
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  // Track native fullscreen changes and Escape key
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsNativeFullscreen(Boolean(document.fullscreenElement));
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showDetails) {
+          setShowDetails(false);
+        } else if (!document.fullscreenElement) {
+          onBack();
+        }
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFsChange);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showDetails, onBack]);
+
+  // Reset state when switching movies
   useEffect(() => {
     hasResumedRef.current = false;
     savedSecondsRef.current = savedProgressSeconds;
     setPlayerReady(false);
     setIsPlaying(false);
+    setIsEnded(false);
     setIsMuted(false);
     setCurrentTimeSec(savedProgressSeconds >= 30 ? savedProgressSeconds : 0);
     setDurationSec(Math.max(movie.runtimeMinutes * 60, 0));
-    setResumeNoticeSeconds(
-      savedProgressSeconds >= 30 ? savedProgressSeconds : null,
-    );
+    setDismissedUpNext(false);
+    setAutoplayCancelled(false);
+    setCountdownSec(10);
+    setShowDetails(false);
     // Reset only when switching movies
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [movie.id]);
 
+  // Fetch SponsorBlock segments
   useEffect(() => {
     const controller = new AbortController();
     setSbStatus('loading');
@@ -205,6 +304,7 @@ export function PlayerView({
     return () => controller.abort();
   }, [movie.youtubeId]);
 
+  // YouTube IFrame API setup & progress polling
   useEffect(() => {
     let cancelled = false;
     let pollTimer: number | null = null;
@@ -297,9 +397,17 @@ export function PlayerView({
           },
           onStateChange: (event) => {
             if (cancelled) return;
-            const playing = event.data === (YT.PlayerState?.PLAYING ?? 1);
+            const playingCode = YT.PlayerState?.PLAYING ?? 1;
+            const endedCode = YT.PlayerState?.ENDED ?? 0;
+            const playing = event.data === playingCode;
             setIsPlaying(playing);
-            if (playing) {
+            if (event.data === endedCode) {
+              setIsEnded(true);
+              setAutoplayCancelled(false);
+              setCountdownSec(10);
+              recordProgress(true);
+            } else if (playing) {
+              setIsEnded(false);
               setPlayerReady(true);
               startPolling();
             } else {
@@ -326,6 +434,19 @@ export function PlayerView({
     };
   }, [iframeDomId, movie.id]);
 
+  // Autoplay countdown after the movie finishes
+  useEffect(() => {
+    if (!isEnded || autoplayCancelled || !nextMovie) return;
+    if (countdownSec <= 0) {
+      onSelectMovieRef.current(nextMovie);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setCountdownSec((prev) => prev - 1);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [isEnded, autoplayCancelled, countdownSec, nextMovie]);
+
   const handleTogglePlay = () => {
     const player = playerRef.current;
     if (!player) return;
@@ -333,6 +454,7 @@ export function PlayerView({
       player.pauseVideo?.();
       setIsPlaying(false);
     } else {
+      setIsEnded(false);
       player.playVideo?.();
       setIsPlaying(true);
     }
@@ -343,7 +465,11 @@ export function PlayerView({
     if (!player) return;
     const base = player.getCurrentTime?.() ?? currentTimeSec;
     const dur = player.getDuration?.() ?? durationSec;
-    const target = Math.max(0, dur > 0 ? Math.min(dur - 1, base + deltaSeconds) : base + deltaSeconds);
+    const target = Math.max(
+      0,
+      dur > 0 ? Math.min(dur - 1, base + deltaSeconds) : base + deltaSeconds,
+    );
+    setIsEnded(false);
     player.seekTo?.(target, true);
     setCurrentTimeSec(target);
   };
@@ -363,11 +489,14 @@ export function PlayerView({
   const handleStartOver = () => {
     hasResumedRef.current = true;
     savedSecondsRef.current = 0;
+    setIsEnded(false);
+    setDismissedUpNext(false);
+    setAutoplayCancelled(false);
+    setCountdownSec(10);
     playerRef.current?.seekTo?.(0, true);
     playerRef.current?.playVideo?.();
     setCurrentTimeSec(0);
     onProgressUpdate(movie.id, 0, Math.max(movie.runtimeMinutes * 60, 1));
-    setResumeNoticeSeconds(null);
   };
 
   const handleManualJump = (seg: SponsorSegment) => {
@@ -379,28 +508,48 @@ export function PlayerView({
   };
 
   return (
-    <section
+    <div
+      ref={shellRef}
+      role="region"
       aria-label={`Now watching ${movie.title}`}
-      className="pf-player-section flex flex-col gap-4 sm:gap-6"
+      className="fixed inset-0 z-50 flex flex-col bg-black text-white"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="pf-player-toolbar-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2 text-sm font-medium text-[var(--pf-text-ink)] transition-colors hover:bg-[var(--pf-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back</span>
-        </button>
+      {/* Top Cinema Control Bar */}
+      <header className="pt-safe px-safe flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-neutral-950/95 py-2.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={handleBackClick}
+            className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/15 active:scale-[0.97]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Back</span>
+          </button>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div className="min-w-0">
+            <h1 className="font-display truncate text-sm font-semibold text-white sm:text-base">
+              {movie.title}
+            </h1>
+            <p className="hidden truncate text-[11px] text-neutral-400 sm:block">
+              <span>{movie.channelName}</span>
+              <span aria-hidden="true"> · </span>
+              <span className="font-mono-tabular">{movie.year}</span>
+              <span aria-hidden="true"> · </span>
+              <span>{movie.genre}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => onToggleSave(movie.id)}
-            className={`pf-player-toolbar-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)] ${
+            aria-label={isSaved ? 'Remove from watchlist' : 'Save to watchlist'}
+            aria-pressed={isSaved}
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] ${
               isSaved
                 ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
-                : 'border-[var(--pf-border)] bg-[var(--pf-surface)] text-[var(--pf-text-ink)] hover:bg-[var(--pf-surface-subtle)]'
+                : 'border-white/15 bg-white/5 text-white hover:bg-white/15'
             }`}
           >
             {isSaved ? (
@@ -408,460 +557,572 @@ export function PlayerView({
             ) : (
               <Bookmark className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>{isSaved ? 'Saved' : 'Watchlist'}</span>
+            <span className="hidden sm:inline">{isSaved ? 'Saved' : 'Save'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowDetails((prev) => !prev)}
             aria-pressed={showDetails}
-            className={`pf-player-toolbar-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)] ${
+            aria-label="Toggle movie details"
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] ${
               showDetails
-                ? 'border-[var(--pf-accent)] bg-[var(--pf-surface-subtle)] text-[var(--pf-accent)]'
-                : 'border-[var(--pf-border)] bg-[var(--pf-surface)] text-[var(--pf-text-ink)] hover:bg-[var(--pf-surface-subtle)]'
+                ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
+                : 'border-white/15 bg-white/5 text-white hover:bg-white/15'
             }`}
           >
-            {showDetails ? (
-              <EyeOff className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Eye className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span>{showDetails ? 'Hide Details' : 'Details'}</span>
+            <Info className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Details</span>
           </button>
 
           {movie.isUserAdded && onDeleteCustom && (
             <button
               type="button"
               onClick={() => onDeleteCustom(movie.id)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2 text-sm font-medium text-[var(--pf-danger)] transition-colors hover:bg-[var(--pf-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-danger)]"
+              aria-label="Remove custom movie"
+              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-white/15 bg-white/5 text-red-400 transition-colors hover:bg-white/15"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              <span>Remove</span>
             </button>
           )}
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-        <div
-          className={`pf-player-section flex flex-col gap-3 sm:gap-5 ${
-            showDetails ? 'lg:col-span-8' : 'lg:col-span-12'
-          }`}
-        >
-          <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-black p-0 sm:p-1.5">
-            <div className="pf-player-frame relative aspect-video w-full overflow-hidden rounded-xl bg-black">
-              <iframe
-                id={iframeDomId}
-                key={movie.youtubeId}
-                src={embedUrl}
-                title={movie.title}
-                className="h-full w-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-              {!playerReady && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-black"
-                >
-                  <MovieArtwork
-                    youtubeId={movie.youtubeId}
-                    posterUrl={movie.backdropUrl ?? movie.posterUrl}
-                    title={movie.title}
-                    fallbackArt={movie.fallbackArt}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 flex flex-col justify-end bg-black/50 p-5 sm:p-8">
-                    <p className="text-xs font-medium text-neutral-200">
-                      <span>{movie.genre}</span>
+          <button
+            type="button"
+            onClick={() => void handleToggleFullscreen()}
+            aria-label={
+              isNativeFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
+            }
+            className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white transition-colors hover:bg-white/15 active:scale-[0.97]"
+          >
+            {isNativeFullscreen ? (
+              <Minimize2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Edge-to-Edge Video Stage */}
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
+        <iframe
+          id={iframeDomId}
+          key={movie.youtubeId}
+          src={embedUrl}
+          title={movie.title}
+          className="h-full w-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+
+        {/* Brief loading backdrop cover until player starts */}
+        {!playerReady && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-black"
+          >
+            <MovieArtwork
+              youtubeId={movie.youtubeId}
+              posterUrl={movie.backdropUrl ?? movie.posterUrl}
+              title={movie.title}
+              fallbackArt={movie.fallbackArt}
+              className="h-full w-full object-cover opacity-70"
+            />
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 p-6 text-center">
+              <p className="font-display text-2xl font-bold text-white sm:text-4xl">
+                {movie.title}
+              </p>
+              <p className="mt-2 text-xs text-neutral-300">
+                <span>{movie.genre}</span>
+                <span aria-hidden="true"> · </span>
+                <span className="font-mono-tabular">{movie.year}</span>
+                <span aria-hidden="true"> · </span>
+                <span className="font-mono-tabular">
+                  {formatRuntime(movie.runtimeMinutes)}
+                </span>
+              </p>
+              <p className="mt-3 text-xs font-medium text-[var(--pf-accent)]">
+                {savedProgressSeconds >= 30
+                  ? `Resuming from ${formatTimestamp(savedProgressSeconds)}...`
+                  : 'Starting movie...'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* SponsorBlock skip toast */}
+        {lastSkippedLabel && (
+          <div
+            role="status"
+            className="absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-xl border border-white/15 bg-neutral-950/90 px-3.5 py-2 text-xs text-white backdrop-blur-sm"
+          >
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 text-[var(--pf-success)]"
+              aria-hidden="true"
+            />
+            <span className="whitespace-nowrap">{lastSkippedLabel}</span>
+            <button
+              type="button"
+              onClick={() => setLastSkippedLabel(null)}
+              aria-label="Dismiss notice"
+              className="ml-1 text-neutral-400 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {/* Near-End Floating Up Next Card (last 45 seconds before finish) */}
+        {showNearEndCard && nextMovie && (
+          <div className="px-safe absolute right-0 bottom-3 left-0 z-20 flex justify-end sm:right-4 sm:bottom-4 sm:left-auto sm:px-0">
+            <div className="flex w-full max-w-sm items-center gap-3 rounded-2xl border border-white/15 bg-neutral-950/95 p-3 backdrop-blur-md">
+              <div className="aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-800">
+                <MovieArtwork
+                  youtubeId={nextMovie.youtubeId}
+                  posterUrl={nextMovie.posterUrl ?? nextMovie.backdropUrl}
+                  title={nextMovie.title}
+                  fallbackArt={nextMovie.fallbackArt}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold text-[var(--pf-accent)]">
+                  Up Next · {Math.ceil(remainingSeconds)}s left
+                </p>
+                <p className="truncate text-sm font-semibold text-white">
+                  {nextMovie.title}
+                </p>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectMovie(nextMovie)}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[var(--pf-accent)] px-3 py-1 text-xs font-semibold text-[var(--pf-accent-contrast)] hover:bg-[var(--pf-accent-hover)]"
+                  >
+                    <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                    <span>Play Now</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDismissedUpNext(true)}
+                    className="min-h-[34px] px-2 text-xs text-neutral-300 hover:text-white"
+                  >
+                    Keep watching
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDismissedUpNext(true)}
+                aria-label="Dismiss next film recommendation"
+                className="self-start rounded-lg p-1 text-neutral-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* YouTube-Style End-of-Movie Recommendations Overlay */}
+        {isEnded && (
+          <div
+            role="dialog"
+            aria-label="Recommended movies"
+            className="absolute inset-0 z-30 flex flex-col justify-center overflow-y-auto bg-black/92 p-4 sm:p-8"
+          >
+            <div className="mx-auto w-full max-w-4xl space-y-6">
+              {nextMovie && (
+                <div className="flex flex-col gap-5 rounded-3xl border border-white/10 bg-neutral-900/90 p-5 sm:flex-row sm:items-center sm:p-6">
+                  <div className="mx-auto aspect-[2/3] w-32 shrink-0 overflow-hidden rounded-2xl bg-neutral-800 sm:mx-0 sm:w-36">
+                    <MovieArtwork
+                      youtubeId={nextMovie.youtubeId}
+                      posterUrl={nextMovie.posterUrl ?? nextMovie.backdropUrl}
+                      title={nextMovie.title}
+                      fallbackArt={nextMovie.fallbackArt}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1 text-center sm:text-left">
+                    <p className="text-xs font-semibold text-[var(--pf-accent)]">
+                      {autoplayCancelled
+                        ? 'Up Next'
+                        : `Playing next in ${countdownSec}s`}
+                    </p>
+                    <h2 className="font-display mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                      {nextMovie.title}
+                    </h2>
+                    <p className="mt-1 text-xs text-neutral-400">
+                      <span>{nextMovie.genre}</span>
                       <span aria-hidden="true"> · </span>
-                      <span className="font-mono-tabular">{movie.year}</span>
+                      <span className="font-mono-tabular">{nextMovie.year}</span>
                       <span aria-hidden="true"> · </span>
                       <span className="font-mono-tabular">
-                        {formatRuntime(movie.runtimeMinutes)}
+                        {formatRuntime(nextMovie.runtimeMinutes)}
                       </span>
+                      <span aria-hidden="true"> · </span>
+                      <span>{nextMovie.channelName}</span>
                     </p>
-                    <p className="font-display mt-1 text-xl font-bold text-white sm:text-3xl">
-                      {movie.title}
+                    <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-neutral-300 sm:text-sm">
+                      {nextMovie.synopsis}
                     </p>
-                    <p className="mt-2 text-xs text-neutral-300">
-                      {savedProgressSeconds >= 30
-                        ? `Resuming from ${formatTimestamp(savedProgressSeconds)}...`
-                        : 'Starting movie...'}
-                    </p>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                      <button
+                        type="button"
+                        onClick={() => onSelectMovie(nextMovie)}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--pf-accent)] px-5 py-2 text-sm font-semibold text-[var(--pf-accent-contrast)] hover:bg-[var(--pf-accent-hover)]"
+                      >
+                        <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                        <span>Play Now</span>
+                      </button>
+
+                      {!autoplayCancelled && (
+                        <button
+                          type="button"
+                          onClick={() => setAutoplayCancelled(true)}
+                          className="inline-flex min-h-[44px] items-center rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white hover:bg-white/15"
+                        >
+                          Cancel Autoplay
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={handleStartOver}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white hover:bg-white/15"
+                      >
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                        <span>Replay</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {moreRecommendations.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="font-display text-base font-semibold text-white sm:text-lg">
+                    More Recommended
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                    {moreRecommendations.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onSelectMovie(item)}
+                        className="group text-left transition-transform active:scale-[0.98]"
+                      >
+                        <div className="aspect-[2/3] w-full overflow-hidden rounded-xl bg-neutral-800">
+                          <MovieArtwork
+                            youtubeId={item.youtubeId}
+                            posterUrl={item.posterUrl ?? item.backdropUrl}
+                            title={item.title}
+                            fallbackArt={item.fallbackArt}
+                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                          />
+                        </div>
+                        <p className="mt-1.5 truncate text-xs font-semibold text-white group-hover:text-[var(--pf-accent)] sm:text-sm">
+                          {item.title}
+                        </p>
+                        <p className="truncate font-mono-tabular text-[11px] text-neutral-400">
+                          {item.year} · {item.genre}
+                        </p>
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
             </div>
           </div>
+        )}
 
+        {/* Slide-Over Details Drawer (keeps fullscreen active) */}
+        {showDetails && (
           <div
-            aria-label="Playback controls"
-            className="pf-player-controls flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3 py-2.5 sm:gap-3 sm:px-4"
+            className="absolute inset-0 z-40 flex justify-end bg-black/55 backdrop-blur-xs"
+            onClick={() => setShowDetails(false)}
           >
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <button
-                  type="button"
-                  onClick={handleTogglePlay}
-                  aria-label={isPlaying ? 'Pause' : 'Play'}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--pf-accent)] px-3.5 py-2 text-xs font-semibold text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)]"
-                >
-                  {isPlaying ? (
-                    <Pause className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                  )}
-                  <span className="hidden sm:inline">
-                    {isPlaying ? 'Pause' : 'Play'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSeekRelative(-10)}
-                  aria-label="Back 10 seconds"
-                  className="inline-flex min-h-[42px] items-center rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 font-mono-tabular text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-                >
-                  −10s
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSeekRelative(10)}
-                  aria-label="Forward 10 seconds"
-                  className="inline-flex min-h-[42px] items-center rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 font-mono-tabular text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-                >
-                  +10s
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleToggleMute}
-                  aria-label={isMuted ? 'Unmute' : 'Mute'}
-                  className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-                >
-                  {isMuted ? (
-                    <VolumeX className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-
-                <span className="ml-1 font-mono-tabular text-xs text-[var(--pf-text-muted)]">
-                  {formatTimestamp(currentTimeSec)}
-                  {durationSec > 0 ? ` / ${formatTimestamp(durationSec)}` : ''}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {currentTimeSec >= 10 && (
-                  <button
-                    type="button"
-                    onClick={handleStartOver}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">Start Over</span>
-                  </button>
-                )}
-
-                {relatedMovies[0] && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectMovie(relatedMovies[0])}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-                  >
-                    <span>Next Film</span>
-                    <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-          </div>
-
-          {resumeNoticeSeconds !== null && (
-            <div
-              role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2.5 text-xs text-[var(--pf-text-ink)]"
+            <aside
+              aria-label="Movie details"
+              className="h-full w-full max-w-md overflow-y-auto border-l border-white/10 bg-[var(--pf-surface)] p-5 text-[var(--pf-text-ink)] sm:p-6"
+              onClick={(e) => e.stopPropagation()}
             >
-              <span className="font-mono-tabular">
-                Resuming from {formatTimestamp(resumeNoticeSeconds)}
-              </span>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleStartOver}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-1 font-medium text-[var(--pf-text-ink)] hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Start Over</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setResumeNoticeSeconds(null)}
-                  className="text-[var(--pf-text-muted)] hover:text-[var(--pf-text-ink)]"
-                >
-                  Dismiss
-                </button>
-              </div>
-            </div>
-          )}
-
-          {lastSkippedLabel && (
-            <div
-              role="status"
-              className="flex items-center justify-between gap-3 rounded-lg border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2.5 text-xs text-[var(--pf-text-ink)]"
-            >
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2
-                  className="h-4 w-4 text-[var(--pf-success)]"
-                  aria-hidden="true"
-                />
-                <span>{lastSkippedLabel}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setLastSkippedLabel(null)}
-                className="text-[var(--pf-text-muted)] hover:text-[var(--pf-text-ink)]"
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
-
-          {showDetails && (
-            <div className="rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-6">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--pf-text-muted)]">
-              <span>{movie.genre}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono-tabular">{movie.year}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono-tabular">
-                {formatRuntime(movie.runtimeMinutes)}
-              </span>
-              {movie.restored && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-medium text-[var(--pf-success)]">
-                    Digitally Restored
-                  </span>
-                </>
-              )}
-              {movie.isUserAdded && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-medium text-[var(--pf-accent)]">
-                    Added by You
-                  </span>
-                </>
-              )}
-            </div>
-
-            <h1 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--pf-text-ink)] sm:text-3xl">
-              {movie.title}
-            </h1>
-
-            <p className="mt-4 max-w-[72ch] text-[15px] leading-relaxed text-[var(--pf-text-ink)]">
-              {movie.synopsis}
-            </p>
-
-            <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-[var(--pf-border)] pt-5 text-sm sm:grid-cols-3">
-              <div>
-                <dt className="text-xs text-[var(--pf-text-muted)]">Director</dt>
-                <dd className="mt-1 font-medium text-[var(--pf-text-ink)]">
-                  {movie.director}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[var(--pf-text-muted)]">Studio</dt>
-                <dd className="mt-1 font-medium">
-                  <a
-                    href={movie.channelUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--pf-accent)] hover:underline"
-                  >
-                    <span>{movie.channelName}</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </dd>
-                <dd className="mt-1">
-                  <a
-                    href={watchUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-[var(--pf-text-muted)] hover:text-[var(--pf-accent)] hover:underline"
-                  >
-                    Open source video
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[var(--pf-text-muted)]">Cast</dt>
-                <dd className="mt-1 text-[var(--pf-text-ink)]">
-                  {movie.cast.map((actor, index) => {
-                    const isPlaceholder = /featured filipino cast/i.test(actor);
-                    return (
-                      <span key={`${actor}-${index}`}>
-                        {onSelectActor && !isPlaceholder ? (
-                          <button
-                            type="button"
-                            onClick={() => onSelectActor(actor)}
-                            className="font-medium text-[var(--pf-accent)] hover:underline"
-                          >
-                            {actor}
-                          </button>
-                        ) : (
-                          <span>{actor}</span>
-                        )}
-                        {index < movie.cast.length - 1 && (
-                          <span aria-hidden="true">, </span>
-                        )}
-                      </span>
-                    );
-                  })}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-6 border-t border-[var(--pf-border)] pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck
-                    className="h-4 w-4 text-[var(--pf-accent)]"
-                    aria-hidden="true"
-                  />
-                  <h2 className="text-sm font-semibold text-[var(--pf-text-ink)]">
-                    SponsorBlock Segment Skip (sponsor.ajay.app)
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs text-[var(--pf-text-muted)]">
+                    <span>{movie.genre}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span className="font-mono-tabular">{movie.year}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span className="font-mono-tabular">
+                      {formatRuntime(movie.runtimeMinutes)}
+                    </span>
+                    {movie.restored && (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        <span className="font-medium text-[var(--pf-success)]">
+                          Restored
+                        </span>
+                      </>
+                    )}
+                  </p>
+                  <h2 className="font-display mt-1 text-2xl font-bold tracking-tight text-[var(--pf-text-ink)]">
+                    {movie.title}
                   </h2>
                 </div>
-
                 <button
                   type="button"
-                  role="switch"
-                  aria-checked={sponsorBlockEnabled}
-                  onClick={() => setSponsorBlockEnabled((prev) => !prev)}
-                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                    sponsorBlockEnabled
-                      ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
-                      : 'border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-muted)] hover:text-[var(--pf-text-ink)]'
-                  }`}
+                  onClick={() => setShowDetails(false)}
+                  aria-label="Close details"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--pf-text-muted)] hover:bg-[var(--pf-surface-subtle)] hover:text-[var(--pf-text-ink)]"
                 >
-                  <span>Auto-Skip: {sponsorBlockEnabled ? 'ON' : 'OFF'}</span>
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              {sbStatus === 'loading' ? (
-                <p className="mt-3 text-xs text-[var(--pf-text-muted)]">
-                  Checking SponsorBlock database for sponsor, promo, intro, and outro
-                  timestamps...
-                </p>
-              ) : sbStatus === 'found' ? (
-                <ul className="mt-3 divide-y divide-[var(--pf-border)] rounded-lg border border-[var(--pf-border)] bg-[var(--pf-canvas)]">
-                  {segments.map((seg) => (
-                    <li
-                      key={seg.uuid}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-[var(--pf-text-ink)]">
-                          {getCategoryLabel(seg.category)}
-                        </span>
-                        <span aria-hidden="true" className="text-[var(--pf-text-muted)]">
-                          ·
-                        </span>
-                        <span className="font-mono-tabular text-[var(--pf-text-muted)]">
-                          {formatTimestamp(seg.start)} – {formatTimestamp(seg.end)}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleManualJump(seg)}
-                        className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-[var(--pf-border)] bg-[var(--pf-surface)] px-2.5 py-1 text-xs font-medium text-[var(--pf-text-ink)] hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-                      >
-                        <FastForward className="h-3 w-3" aria-hidden="true" />
-                        <span>Skip to {formatTimestamp(seg.end)}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : sbStatus === 'error' ? (
-                <p className="mt-3 text-xs text-[var(--pf-warning)]">
-                  Could not reach sponsor.ajay.app right now. Video playback continues
-                  normally.
-                </p>
-              ) : (
-                <p className="mt-3 text-xs text-[var(--pf-text-muted)]">
-                  No community SponsorBlock segments have been submitted for this film yet.
-                </p>
-              )}
-
-              <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[var(--pf-text-muted)]">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  SponsorBlock skips in-video sponsor reads, studio promos, intros, and
-                  outros when submitted by the community. YouTube&apos;s own pre-roll or
-                  mid-roll platform ads still require a browser ad-blocker extension or
-                  YouTube Premium.
-                </span>
+              <p className="mt-4 text-sm leading-relaxed text-[var(--pf-text-ink)]">
+                {movie.synopsis}
               </p>
-            </div>
-            </div>
-          )}
-        </div>
 
-        {showDetails && (
-          <aside className="lg:col-span-4">
-          <div className="rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-5">
-            <div className="flex items-center justify-between border-b border-[var(--pf-border)] pb-3">
-              <h2 className="text-sm font-semibold text-[var(--pf-text-ink)]">
-                Up Next in Pinoy Flix
-              </h2>
-              <span className="font-mono-tabular text-xs text-[var(--pf-text-muted)]">
-                {relatedMovies.length} films
-              </span>
-            </div>
+              <dl className="mt-5 space-y-3 border-t border-[var(--pf-border)] pt-4 text-xs">
+                <div>
+                  <dt className="text-[var(--pf-text-muted)]">Director</dt>
+                  <dd className="mt-0.5 font-medium text-[var(--pf-text-ink)]">
+                    {movie.director}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--pf-text-muted)]">Studio</dt>
+                  <dd className="mt-0.5 font-medium">
+                    <a
+                      href={movie.channelUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[var(--pf-accent)] hover:underline"
+                    >
+                      <span>{movie.channelName}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <span className="mx-2 text-[var(--pf-text-muted)]">·</span>
+                    <a
+                      href={watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-normal text-[var(--pf-text-muted)] hover:text-[var(--pf-accent)] hover:underline"
+                    >
+                      Source video
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--pf-text-muted)]">Cast</dt>
+                  <dd className="mt-0.5 leading-relaxed text-[var(--pf-text-ink)]">
+                    {movie.cast.map((actor, index) => {
+                      const isPlaceholder = /featured filipino cast/i.test(actor);
+                      return (
+                        <span key={`${actor}-${index}`}>
+                          {onSelectActor && !isPlaceholder ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void exitNativeFullscreen();
+                                onSelectActor(actor);
+                              }}
+                              className="font-medium text-[var(--pf-accent)] hover:underline"
+                            >
+                              {actor}
+                            </button>
+                          ) : (
+                            <span>{actor}</span>
+                          )}
+                          {index < movie.cast.length - 1 && (
+                            <span aria-hidden="true">, </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </dd>
+                </div>
+              </dl>
 
-            <ul className="mt-4 divide-y divide-[var(--pf-border)]">
-              {relatedMovies.map((item) => (
-                <li key={item.id} className="py-3 first:pt-0 last:pb-0">
+              <div className="mt-5 border-t border-[var(--pf-border)] pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--pf-text-ink)]">
+                    <ShieldCheck
+                      className="h-4 w-4 text-[var(--pf-accent)]"
+                      aria-hidden="true"
+                    />
+                    <span>SponsorBlock Auto-Skip</span>
+                  </span>
                   <button
                     type="button"
-                    onClick={() => onSelectMovie(item)}
-                    className="group flex w-full items-start gap-3 rounded-lg p-1.5 text-left transition-colors hover:bg-[var(--pf-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)]"
+                    role="switch"
+                    aria-checked={sponsorBlockEnabled}
+                    onClick={() => setSponsorBlockEnabled((prev) => !prev)}
+                    className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
+                      sponsorBlockEnabled
+                        ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
+                        : 'border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-muted)]'
+                    }`}
                   >
-                    <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-md border border-[var(--pf-border)] bg-[var(--pf-surface-subtle)]">
-                      <MovieArtwork
-                        youtubeId={item.youtubeId}
-                        posterUrl={item.backdropUrl}
-                        title={item.title}
-                        fallbackArt={item.fallbackArt}
-                      />
-                      <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
-                        <Play className="h-4 w-4 fill-white text-white" aria-hidden="true" />
-                      </span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-sm font-medium text-[var(--pf-text-ink)] group-hover:text-[var(--pf-accent)]">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 truncate text-xs text-[var(--pf-text-muted)]">
-                        <span>{item.genre}</span>
-                        <span aria-hidden="true"> · </span>
-                        <span className="font-mono-tabular">{item.year}</span>
-                      </p>
-                      <p className="mt-0.5 truncate text-xs text-[var(--pf-text-muted)]">
-                        {item.channelName}
-                      </p>
-                    </div>
+                    {sponsorBlockEnabled ? 'ON' : 'OFF'}
                   </button>
-                </li>
-              ))}
-            </ul>
+                </div>
+
+                {sbStatus === 'found' && segments.length > 0 && (
+                  <ul className="mt-3 divide-y divide-[var(--pf-border)] rounded-lg border border-[var(--pf-border)] bg-[var(--pf-canvas)]">
+                    {segments.map((seg) => (
+                      <li
+                        key={seg.uuid}
+                        className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
+                      >
+                        <span>
+                          {getCategoryLabel(seg.category)} ·{' '}
+                          <span className="font-mono-tabular text-[var(--pf-text-muted)]">
+                            {formatTimestamp(seg.start)}–{formatTimestamp(seg.end)}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleManualJump(seg)}
+                          className="inline-flex items-center gap-1 text-[var(--pf-accent)] hover:underline"
+                        >
+                          <FastForward className="h-3 w-3" aria-hidden="true" />
+                          <span>Skip</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {relatedMovies.length > 0 && (
+                <div className="mt-5 border-t border-[var(--pf-border)] pt-4">
+                  <h3 className="text-xs font-semibold text-[var(--pf-text-muted)]">
+                    Up Next
+                  </h3>
+                  <ul className="mt-2.5 divide-y divide-[var(--pf-border)]">
+                    {relatedMovies.map((item) => (
+                      <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
+                        <button
+                          type="button"
+                          onClick={() => onSelectMovie(item)}
+                          className="group flex w-full items-center gap-3 text-left"
+                        >
+                          <div className="aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-lg bg-[var(--pf-surface-subtle)]">
+                            <MovieArtwork
+                              youtubeId={item.youtubeId}
+                              posterUrl={item.posterUrl ?? item.backdropUrl}
+                              title={item.title}
+                              fallbackArt={item.fallbackArt}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-[var(--pf-text-ink)] group-hover:text-[var(--pf-accent)]">
+                              {item.title}
+                            </p>
+                            <p className="truncate text-xs text-[var(--pf-text-muted)]">
+                              {item.genre} · {item.year} · {item.channelName}
+                            </p>
+                          </div>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </aside>
           </div>
-        </aside>
         )}
       </div>
-    </section>
+
+      {/* Bottom Compact Playback Control Bar */}
+      <footer
+        aria-label="Playback controls"
+        className="pb-safe px-safe flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-neutral-950/95 py-2 sm:px-5"
+      >
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={handleTogglePlay}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--pf-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)]"
+          >
+            {isPlaying ? (
+              <Pause className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">
+              {isPlaying ? 'Pause' : 'Play'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSeekRelative(-10)}
+            aria-label="Back 10 seconds"
+            className="inline-flex min-h-[40px] items-center rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono-tabular text-xs font-medium text-white hover:bg-white/15"
+          >
+            −10s
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSeekRelative(10)}
+            aria-label="Forward 10 seconds"
+            className="inline-flex min-h-[40px] items-center rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono-tabular text-xs font-medium text-white hover:bg-white/15"
+          >
+            +10s
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleMute}
+            aria-label={isMuted ? 'Unmute' : 'Mute'}
+            className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white hover:bg-white/15"
+          >
+            {isMuted ? (
+              <VolumeX className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <span className="ml-1 font-mono-tabular text-xs text-neutral-300">
+            {formatTimestamp(currentTimeSec)}
+            {durationSec > 0 ? ` / ${formatTimestamp(durationSec)}` : ''}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {currentTimeSec >= 10 && (
+            <button
+              type="button"
+              onClick={handleStartOver}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Start Over</span>
+            </button>
+          )}
+
+          {nextMovie && (
+            <button
+              type="button"
+              onClick={() => onSelectMovie(nextMovie)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
+            >
+              <span>Next Film</span>
+              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </footer>
+    </div>
   );
 }

@@ -50,6 +50,7 @@ export interface TagalogMovie {
   synopsis: string;
   restored?: boolean;
   posterUrl?: string;
+  backdropUrl?: string;
   fallbackArt: string;
   isUserAdded?: boolean;
   addedAt?: string;
@@ -58,4 +59,10 @@ export interface TagalogMovie {
 export interface WatchHistoryEntry {
   movieId: string;
   watchedAt: string;
+}
+
+export interface PlaybackProgress {
+  currentSeconds: number;
+  durationSeconds: number;
+  updatedAt: string;
 }

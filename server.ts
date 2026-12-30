@@ -20,6 +20,7 @@ interface MetadataPayload {
   channelUrl: string | null;
   synopsis: string | null;
   posterUrl: string | null;
+  backdropUrl: string | null;
   sources: string[];
 }
 
@@ -448,6 +449,7 @@ async function startServer() {
       channelUrl: `https://www.youtube.com/watch?v=${rawId}`,
       synopsis: null,
       posterUrl: null,
+      backdropUrl: null,
       sources: [],
     };
 
@@ -594,10 +596,11 @@ async function startServer() {
           if (details.overview) {
             result.synopsis = details.overview;
           }
-          if (details.backdrop_path) {
-            result.posterUrl = `https://image.tmdb.org/t/p/w780${details.backdrop_path}`;
-          } else if (details.poster_path) {
+          if (details.poster_path) {
             result.posterUrl = `https://image.tmdb.org/t/p/w500${details.poster_path}`;
+          }
+          if (details.backdrop_path) {
+            result.backdropUrl = `https://image.tmdb.org/t/p/w780${details.backdrop_path}`;
           }
           if (details.genres?.length) {
             for (const g of details.genres) {

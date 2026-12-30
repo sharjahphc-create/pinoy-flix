@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
   BookmarkCheck,
@@ -27,14 +27,17 @@ import {
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { MovieArtwork } from './components/MovieArtwork';
 import { MovieCard } from './components/MovieCard';
+import { PosterShelf } from './components/PosterShelf';
 import { ChannelsView } from './components/ChannelsView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { PlayerView } from './components/PlayerView';
 import { SubmitMovieView } from './components/SubmitMovieView';
+import { formatTimestamp } from './services/sponsorBlock';
 import type {
   ActiveTab,
   MovieGenre,
+  PlaybackProgress,
   RuntimeFilter,
   SortOption,
   TagalogMovie,
@@ -53,7 +56,7 @@ const GENRE_FILTERS: MovieGenre[] = [
 
 const NAV_ITEMS = [
   { id: 'browse' as const, label: 'Browse', mobileLabel: 'Browse', Icon: Film },
-  { id: 'channels' as const, label: 'Channels', mobileLabel: 'Channels', Icon: Tv },
+  { id: 'channels' as const, label: 'Studios', mobileLabel: 'Studios', Icon: Tv },
   {
     id: 'watchlist' as const,
     label: 'Watchlist',
@@ -61,7 +64,7 @@ const NAV_ITEMS = [
     Icon: Bookmark,
   },
   { id: 'history' as const, label: 'History', mobileLabel: 'History', Icon: Clock },
-  { id: 'submit' as const, label: 'Add Film', mobileLabel: 'Add', Icon: PlusSquare },
+  { id: 'submit' as const, label: 'Add Title', mobileLabel: 'Add', Icon: PlusSquare },
 ];
 
 const THEME_OPTIONS = [
@@ -91,6 +94,9 @@ export function App() {
     'pinoyflix_history_v1',
     [],
   );
+  const [playbackProgress, setPlaybackProgress] = useLocalStorage<
+    Record<string, PlaybackProgress>
+  >('pinoyflix_progress_v1', {});
   const [themePref, setThemePref] = useLocalStorage<ThemePreference>(
     'pinoyflix_theme_v1',
     'system',
@@ -165,15 +171,19 @@ export function App() {
                 Array.isArray(m.cast) && m.cast.length > 0
                   ? m.cast
                   : ['Featured Filipino Cast'],
-              channelName: m.channelName || 'YouTube',
+              channelName: m.channelName || 'Independent Studio',
               channelUrl:
                 m.channelUrl || `https://www.youtube.com/watch?v=${m.youtubeId}`,
               synopsis:
-                m.synopsis || 'Full-length Tagalog movie hosted on YouTube.',
+                m.synopsis || 'Full-length Tagalog feature film.',
               restored: Boolean(m.restored),
               posterUrl:
                 typeof m.posterUrl === 'string' && m.posterUrl.trim()
                   ? m.posterUrl.trim()
+                  : undefined,
+              backdropUrl:
+                typeof m.backdropUrl === 'string' && m.backdropUrl.trim()
+                  ? m.backdropUrl.trim()
                   : undefined,
               fallbackArt,
             };
@@ -198,8 +208,12 @@ export function App() {
       seenIds.add(movie.youtubeId);
       const cached = cachedByYtId.get(movie.youtubeId);
       combined.push(
-        !movie.posterUrl && cached?.posterUrl
-          ? { ...movie, posterUrl: cached.posterUrl }
+        cached && (!movie.posterUrl || !movie.backdropUrl)
+          ? {
+              ...movie,
+              posterUrl: movie.posterUrl ?? cached.posterUrl,
+              backdropUrl: movie.backdropUrl ?? cached.backdropUrl,
+            }
           : movie,
       );
     }
@@ -222,6 +236,8 @@ export function App() {
   const watchlistSet = useMemo(() => new Set(watchlistIds), [watchlistIds]);
 
   const spotlightPool = useMemo(() => {
+    const withBackdrops = allMovies.filter((m) => Boolean(m.backdropUrl));
+    if (withBackdrops.length > 0) return withBackdrops;
     const withPosters = allMovies.filter((m) => Boolean(m.posterUrl));
     return withPosters.length > 0 ? withPosters : allMovies;
   }, [allMovies]);
@@ -298,6 +314,67 @@ export function App() {
     [history, movieById],
   );
 
+  const restoredMovies = useMemo(
+    () => allMovies.filter((m) => m.restored),
+    [allMovies],
+  );
+
+  const classicMovies = useMemo(
+    () =>
+      allMovies
+        .filter((m) => m.year > 0 && m.year < 2010)
+        .sort((a, b) => a.year - b.year),
+    [allMovies],
+  );
+
+  const studioShelves = useMemo(() => {
+    const definitions = [
+      {
+        name: 'ABS-CBN Star Cinema',
+        subtitle: 'Blockbuster romances, family dramas, and box-office hits',
+        query: 'Star Cinema',
+        matches: (ch: string) => ch.includes('star cinema') || ch.includes('abs-cbn'),
+      },
+      {
+        name: 'Regal Entertainment',
+        subtitle: 'Iconic comedies, horror classics, and timeless dramas',
+        query: 'Regal',
+        matches: (ch: string) => ch.includes('regal'),
+      },
+      {
+        name: 'VIVA Films',
+        subtitle: 'Beloved Philippine cinema staples and modern favorites',
+        query: 'VIVA',
+        matches: (ch: string) => ch.includes('viva'),
+      },
+      {
+        name: 'FPJ Productions',
+        subtitle: 'Legendary action cinema from Da King Fernando Poe Jr.',
+        query: 'FPJ',
+        matches: (ch: string) => ch.includes('fpj'),
+      },
+      {
+        name: 'TBA Studios',
+        subtitle: 'Critically acclaimed historical epics and indie features',
+        query: 'TBA',
+        matches: (ch: string) => ch.includes('tba'),
+      },
+      {
+        name: 'Cinema One',
+        subtitle: 'Restored favorites and acclaimed Philippine festival films',
+        query: 'Cinema One',
+        matches: (ch: string) => ch.includes('cinema one'),
+      },
+    ];
+
+    return definitions
+      .map((def) => ({
+        ...def,
+        movies: allMovies.filter((m) => def.matches(m.channelName.toLowerCase())),
+      }))
+      .filter((shelf) => shelf.movies.length >= 4);
+  }, [allMovies]);
+
   const relatedMovies = useMemo(() => {
     if (!selectedMovie) return [];
     const others = allMovies.filter((m) => m.id !== selectedMovie.id);
@@ -336,10 +413,38 @@ export function App() {
     ]);
   };
 
+  const handleProgressUpdate = useCallback(
+    (movieId: string, currentSeconds: number, durationSeconds: number) => {
+      setPlaybackProgress((prev) => {
+        if (currentSeconds <= 0) {
+          if (!(movieId in prev)) return prev;
+          const next = { ...prev };
+          delete next[movieId];
+          return next;
+        }
+        return {
+          ...prev,
+          [movieId]: {
+            currentSeconds,
+            durationSeconds,
+            updatedAt: new Date().toISOString(),
+          },
+        };
+      });
+    },
+    [setPlaybackProgress],
+  );
+
   const handleDeleteCustomMovie = (movieId: string) => {
     setCustomMovies((prev) => prev.filter((m) => m.id !== movieId));
     setWatchlistIds((prev) => prev.filter((id) => id !== movieId));
     setHistory((prev) => prev.filter((entry) => entry.movieId !== movieId));
+    setPlaybackProgress((prev) => {
+      if (!(movieId in prev)) return prev;
+      const next = { ...prev };
+      delete next[movieId];
+      return next;
+    });
     if (selectedMovieId === movieId) {
       setSelectedMovieId(null);
     }
@@ -515,6 +620,10 @@ export function App() {
               movie={selectedMovie}
               relatedMovies={relatedMovies}
               isSaved={watchlistSet.has(selectedMovie.id)}
+              savedProgressSeconds={
+                playbackProgress[selectedMovie.id]?.currentSeconds ?? 0
+              }
+              onProgressUpdate={handleProgressUpdate}
               onToggleSave={handleToggleSave}
               onSelectMovie={handlePlayMovie}
               onBack={() => setSelectedMovieId(null)}
@@ -579,7 +688,7 @@ export function App() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                   {watchlistMovies.map((movie) => (
                     <MovieCard
                       key={movie.id}
@@ -606,7 +715,10 @@ export function App() {
                 {historyItems.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setHistory([])}
+                    onClick={() => {
+                      setHistory([]);
+                      setPlaybackProgress({});
+                    }}
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2 text-xs font-medium text-[var(--pf-danger)] transition-colors hover:bg-[var(--pf-surface-subtle)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -639,47 +751,85 @@ export function App() {
               ) : (
                 <div className="overflow-hidden rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)]">
                   <ul className="divide-y divide-[var(--pf-border)]">
-                    {historyItems.map(({ movie, watchedAt }) => (
-                      <li
-                        key={movie.id}
-                        className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
-                      >
-                        <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                          <button
-                            type="button"
-                            onClick={() => handlePlayMovie(movie)}
-                            className="h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--pf-surface-subtle)]"
-                            aria-label={`Resume ${movie.title}`}
-                          >
-                            <MovieArtwork
-                              youtubeId={movie.youtubeId}
-                              posterUrl={movie.posterUrl}
-                              title={movie.title}
-                              fallbackArt={movie.fallbackArt}
-                            />
-                          </button>
+                    {historyItems.map(({ movie, watchedAt }) => {
+                      const saved = playbackProgress[movie.id];
+                      const progressPct =
+                        saved && saved.durationSeconds > 0
+                          ? Math.min(
+                              100,
+                              Math.max(
+                                0,
+                                (saved.currentSeconds / saved.durationSeconds) *
+                                  100,
+                              ),
+                            )
+                          : 0;
+                      return (
+                        <li
+                          key={movie.id}
+                          className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
+                        >
+                          <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                            <button
+                              type="button"
+                              onClick={() => handlePlayMovie(movie)}
+                              className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--pf-surface-subtle)]"
+                              aria-label={`Resume ${movie.title}`}
+                            >
+                              <MovieArtwork
+                                youtubeId={movie.youtubeId}
+                                posterUrl={movie.backdropUrl}
+                                title={movie.title}
+                                fallbackArt={movie.fallbackArt}
+                              />
+                              {progressPct > 0 && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute right-0 bottom-0 left-0 h-1 bg-black/45"
+                                >
+                                  <span
+                                    className="block h-full bg-[var(--pf-accent)]"
+                                    style={{ width: `${progressPct}%` }}
+                                  />
+                                </span>
+                              )}
+                            </button>
 
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs text-[var(--pf-text-muted)]">
-                              <span>{movie.genre}</span>
-                              <span aria-hidden="true"> · </span>
-                              <span className="font-mono-tabular">{movie.year}</span>
-                              <span aria-hidden="true"> · </span>
-                              <span>{movie.channelName}</span>
-                            </p>
-                            <h2 className="mt-0.5 truncate text-base font-semibold text-[var(--pf-text-ink)]">
-                              {movie.title}
-                            </h2>
-                            <p className="mt-0.5 font-mono-tabular text-xs text-[var(--pf-text-muted)]">
-                              Opened{' '}
-                              {new Date(watchedAt).toLocaleDateString(undefined, {
-                                month: 'short',
-                                day: 'numeric',
-                                year: 'numeric',
-                              })}
-                            </p>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs text-[var(--pf-text-muted)]">
+                                <span>{movie.genre}</span>
+                                <span aria-hidden="true"> · </span>
+                                <span className="font-mono-tabular">
+                                  {movie.year}
+                                </span>
+                                <span aria-hidden="true"> · </span>
+                                <span>{movie.channelName}</span>
+                              </p>
+                              <h2 className="mt-0.5 truncate text-base font-semibold text-[var(--pf-text-ink)]">
+                                {movie.title}
+                              </h2>
+                              <p className="mt-0.5 font-mono-tabular text-xs text-[var(--pf-text-muted)]">
+                                {saved && saved.currentSeconds >= 30 ? (
+                                  <>
+                                    {formatTimestamp(saved.currentSeconds)}
+                                    {saved.durationSeconds > 0
+                                      ? ` / ${formatTimestamp(saved.durationSeconds)}`
+                                      : ''}
+                                    <span aria-hidden="true"> · </span>
+                                  </>
+                                ) : null}
+                                Opened{' '}
+                                {new Date(watchedAt).toLocaleDateString(
+                                  undefined,
+                                  {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                  },
+                                )}
+                              </p>
+                            </div>
                           </div>
-                        </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                           <button
@@ -712,7 +862,8 @@ export function App() {
                           </button>
                         </div>
                       </li>
-                    ))}
+                      );
+                    })}
                   </ul>
                 </div>
               )}
@@ -730,7 +881,7 @@ export function App() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Tagalog movies, cast, director, or channel..."
+                    placeholder="Search Tagalog movies, cast, director, or studio..."
                     aria-label="Search Tagalog movies"
                     className="min-h-[46px] w-full rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] py-2 pr-11 pl-10 text-sm text-[var(--pf-text-ink)] placeholder:text-[var(--pf-text-muted)] focus:border-[var(--pf-accent)] focus:outline-none"
                   />
@@ -903,7 +1054,7 @@ export function App() {
                     >
                       <MovieArtwork
                         youtubeId={featuredMovie.youtubeId}
-                        posterUrl={featuredMovie.posterUrl}
+                        posterUrl={featuredMovie.backdropUrl}
                         title={featuredMovie.title}
                         fallbackArt={featuredMovie.fallbackArt}
                         className="transition-transform duration-200 hover:scale-[1.02]"
@@ -929,34 +1080,97 @@ export function App() {
                     </button>
                   </div>
                   <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
-                    {historyItems.slice(0, 6).map(({ movie }) => (
-                      <button
-                        key={movie.id}
-                        type="button"
-                        onClick={() => handlePlayMovie(movie)}
-                        className="group w-56 shrink-0 overflow-hidden rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] text-left transition-colors hover:border-[var(--pf-accent)] active:scale-[0.98]"
-                      >
-                        <div className="aspect-video w-full overflow-hidden bg-[var(--pf-surface-subtle)]">
-                          <MovieArtwork
-                            youtubeId={movie.youtubeId}
-                            posterUrl={movie.posterUrl}
-                            title={movie.title}
-                            fallbackArt={movie.fallbackArt}
-                            className="transition-transform duration-200 group-hover:scale-[1.03]"
-                          />
-                        </div>
-                        <div className="p-3">
-                          <p className="truncate text-sm font-semibold text-[var(--pf-text-ink)]">
-                            {movie.title}
-                          </p>
-                          <p className="mt-0.5 font-mono-tabular text-[11px] text-[var(--pf-text-muted)]">
-                            {movie.year} · {formatRuntime(movie.runtimeMinutes)}
-                          </p>
-                        </div>
-                      </button>
-                    ))}
+                    {historyItems.slice(0, 6).map(({ movie }) => {
+                      const saved = playbackProgress[movie.id];
+                      const progressPct =
+                        saved && saved.durationSeconds > 0
+                          ? Math.min(
+                              100,
+                              Math.max(
+                                0,
+                                (saved.currentSeconds / saved.durationSeconds) *
+                                  100,
+                              ),
+                            )
+                          : 0;
+                      return (
+                        <button
+                          key={movie.id}
+                          type="button"
+                          onClick={() => handlePlayMovie(movie)}
+                          className="group w-56 shrink-0 overflow-hidden rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] text-left transition-colors hover:border-[var(--pf-accent)] active:scale-[0.98]"
+                        >
+                          <div className="relative aspect-video w-full overflow-hidden bg-[var(--pf-surface-subtle)]">
+                            <MovieArtwork
+                              youtubeId={movie.youtubeId}
+                              posterUrl={movie.backdropUrl}
+                              title={movie.title}
+                              fallbackArt={movie.fallbackArt}
+                              className="transition-transform duration-200 group-hover:scale-[1.03]"
+                            />
+                            {progressPct > 0 && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute right-0 bottom-0 left-0 h-1 bg-black/50"
+                              >
+                                <span
+                                  className="block h-full bg-[var(--pf-accent)]"
+                                  style={{ width: `${progressPct}%` }}
+                                />
+                              </span>
+                            )}
+                          </div>
+                          <div className="p-3">
+                            <p className="truncate text-sm font-semibold text-[var(--pf-text-ink)]">
+                              {movie.title}
+                            </p>
+                            <p className="mt-0.5 font-mono-tabular text-[11px] text-[var(--pf-text-muted)]">
+                              {saved && saved.currentSeconds >= 30
+                                ? `${formatTimestamp(saved.currentSeconds)}${saved.durationSeconds > 0 ? ` / ${formatTimestamp(saved.durationSeconds)}` : ''}`
+                                : `${movie.year} · ${formatRuntime(movie.runtimeMinutes)}`}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
+              )}
+
+              {/* Curated Streaming Discovery Shelves */}
+              {showSpotlight && (
+                <div className="space-y-8">
+                  <PosterShelf
+                    title="Digitally Restored Classics"
+                    subtitle="Remastered Filipino cinema ready to stream"
+                    movies={restoredMovies}
+                    watchlistSet={watchlistSet}
+                    onPlay={handlePlayMovie}
+                    onToggleSave={handleToggleSave}
+                  />
+
+                  <PosterShelf
+                    title="Classic Pinoy Cinema"
+                    subtitle="Timeless Tagalog films from the 1970s to 2009"
+                    movies={classicMovies}
+                    watchlistSet={watchlistSet}
+                    onPlay={handlePlayMovie}
+                    onToggleSave={handleToggleSave}
+                  />
+
+                  {studioShelves.map((shelf) => (
+                    <PosterShelf
+                      key={shelf.name}
+                      title={shelf.name}
+                      subtitle={shelf.subtitle}
+                      movies={shelf.movies}
+                      watchlistSet={watchlistSet}
+                      onPlay={handlePlayMovie}
+                      onToggleSave={handleToggleSave}
+                      onSeeAll={() => handleFilterByChannel(shelf.query)}
+                    />
+                  ))}
+                </div>
               )}
 
               {/* Movie Grid */}
@@ -980,8 +1194,8 @@ export function App() {
                       No matching Tagalog movies
                     </h3>
                     <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--pf-text-muted)]">
-                      Try another search term or reset your filters, or add a YouTube
-                      full-movie link directly.
+                      Try another search term, reset your filters, or add a title
+                      link directly.
                     </p>
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                       <button
@@ -996,12 +1210,12 @@ export function App() {
                         onClick={() => handleTabChange('submit')}
                         className="min-h-[44px] rounded-xl bg-[var(--pf-accent)] px-4 py-2 text-sm font-medium text-[var(--pf-accent-contrast)] hover:bg-[var(--pf-accent-hover)]"
                       >
-                        Add a YouTube Film
+                        Add Title
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                     {filteredMovies.map((movie) => (
                       <MovieCard
                         key={movie.id}
@@ -1021,10 +1235,10 @@ export function App() {
         <footer className="mx-auto mt-8 w-full max-w-6xl border-t border-[var(--pf-border)] px-4 py-6 text-xs text-[var(--pf-text-muted)] sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
             <p>
-              Pinoy Flix · Installable directory of full Tagalog movies hosted on
-              official YouTube channels.
+              Pinoy Flix · Curated catalog of full-length Tagalog cinema from
+              official studios.
             </p>
-            <p>Watchlist, history, and custom entries stay on your device.</p>
+            <p>Watchlist, progress, and custom entries stay on your device.</p>
           </div>
         </footer>
       </div>

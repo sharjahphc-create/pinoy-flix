@@ -12,6 +12,7 @@ export interface MovieMetadataResult {
   channelUrl: string | null;
   synopsis: string | null;
   posterUrl?: string | null;
+  backdropUrl?: string | null;
   sources: string[];
 }
 

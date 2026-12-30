@@ -245,6 +245,10 @@ OFFICIAL_CHANNELS: list[dict[str, Any]] = [
         "name": "SOLAR WATCH NOW",
         "handle": "@Solar_Watch_Now",
     },
+    {
+        "name": "FPJ Productions",
+        "handle": "@fpjproductions",
+    },
 ]
 
 SEARCH_QUERIES = [
@@ -252,6 +256,7 @@ SEARCH_QUERIES = [
     "VIVA Films FULL MOVIE",
     "Regal Entertainment Full Movie",
     "OctoArts Films Full Movie",
+    "FPJ Productions full movie",
     "Cinema One FULL MOVIE",
     "CineMo full movie",
     "SOLAR WATCH NOW full movie",
@@ -630,10 +635,10 @@ def enrich_with_tmdb(
         movie["runtimeMinutes"] = details["runtime"]
     if details.get("overview"):
         movie["synopsis"] = details["overview"].strip()
-    if details.get("backdrop_path"):
-        movie["posterUrl"] = f"https://image.tmdb.org/t/p/w780{details['backdrop_path']}"
-    elif details.get("poster_path"):
+    if details.get("poster_path"):
         movie["posterUrl"] = f"https://image.tmdb.org/t/p/w500{details['poster_path']}"
+    if details.get("backdrop_path"):
+        movie["backdropUrl"] = f"https://image.tmdb.org/t/p/w780{details['backdrop_path']}"
     for g in details.get("genres") or []:
         mapped = map_genre(str(g.get("name") or ""))
         if mapped:
@@ -1026,7 +1031,7 @@ def main() -> int:
             or not entry.get("director")
             or not entry.get("cast")
             or not entry.get("genre")
-            or (bool(tmdb_key) and not entry.get("posterUrl"))
+            or (bool(tmdb_key) and (not entry.get("posterUrl") or not entry.get("backdropUrl")))
         )
         if needs_enrichment:
             if tmdb_key:
@@ -1058,6 +1063,7 @@ def main() -> int:
             "synopsis": str(entry.get("synopsis") or "Full-length Tagalog movie hosted on YouTube."),
             "restored": bool(entry.get("restored", False)),
             **({"posterUrl": str(entry["posterUrl"])} if entry.get("posterUrl") else {}),
+            **({"backdropUrl": str(entry["backdropUrl"])} if entry.get("backdropUrl") else {}),
         }
         final_movies.append(normalized)
 

@@ -69,6 +69,7 @@ export function SubmitMovieView({
   const [channelUrl, setChannelUrl] = useState<string | null>(null);
   const [synopsis, setSynopsis] = useState('');
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
+  const [backdropUrl, setBackdropUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [lookupStatus, setLookupStatus] = useState<
@@ -101,7 +102,7 @@ export function SubmitMovieView({
   const runMetadataLookup = useCallback(
     async (videoId: string, signal?: AbortSignal) => {
       setLookupStatus('loading');
-      setLookupMessage('Fetching YouTube & film metadata...');
+      setLookupMessage('Fetching film details and poster...');
       try {
         const meta = await lookupMovieMetadata(videoId, signal);
         if (signal?.aborted) return;
@@ -116,10 +117,11 @@ export function SubmitMovieView({
         if (meta.channelUrl) setChannelUrl(meta.channelUrl);
         if (meta.synopsis) setSynopsis(meta.synopsis);
         setPosterUrl(meta.posterUrl ?? null);
+        setBackdropUrl(meta.backdropUrl ?? null);
 
         const sourceNames = meta.sources.map((s) => {
-          if (s === 'youtube-oembed') return 'YouTube';
-          if (s === 'youtube-data-api') return 'YouTube API';
+          if (s === 'youtube-oembed') return 'Video';
+          if (s === 'youtube-data-api') return 'Studio';
           if (s === 'tmdb') return 'TMDB';
           if (s === 'wikipedia') return 'Wikipedia';
           return s;
@@ -128,8 +130,8 @@ export function SubmitMovieView({
         setLookupStatus('success');
         setLookupMessage(
           sourceNames.length > 0
-            ? `Auto-filled from ${sourceNames.join(' + ')}. Review or edit before saving.`
-            : 'Metadata loaded.',
+            ? `Auto-filled from ${sourceNames.join(' + ')}. Review before saving.`
+            : 'Film details loaded.',
         );
       } catch (err) {
         if (signal?.aborted) return;
@@ -235,12 +237,12 @@ export function SubmitMovieView({
       genre,
       director: director.trim() || 'Independent Release',
       cast: cleanCast.length > 0 ? cleanCast : ['Featured Filipino Cast'],
-      channelName: channelName.trim() || 'YouTube Archive',
+      channelName: channelName.trim() || 'Independent Studio',
       channelUrl: channelUrl || getYouTubeWatchUrl(parsedId),
       synopsis:
-        synopsis.trim() ||
-        'User-compiled full-length Tagalog film hosted on YouTube.',
+        synopsis.trim() || 'Full-length Tagalog feature film.',
       posterUrl: posterUrl ?? undefined,
+      backdropUrl: backdropUrl ?? undefined,
       fallbackArt: getFallbackForGenre(genre),
       isUserAdded: true,
       addedAt: new Date().toISOString(),
@@ -253,34 +255,25 @@ export function SubmitMovieView({
 
   return (
     <section
-      aria-label="Compile a Tagalog movie from YouTube"
+      aria-label="Add a Tagalog film"
       className="mx-auto max-w-4xl space-y-6"
     >
       <div>
         <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--pf-text-ink)] sm:text-3xl">
-          Add Full Tagalog Movie
+          Add Title
         </h1>
         <p className="mt-2 max-w-[65ch] text-sm text-[var(--pf-text-muted)]">
-          Paste a YouTube link to auto-fill title, channel, cast, director, runtime, and
-          synopsis via YouTube and Wikipedia, then save it to your local catalog.
+          Paste a film link to auto-fill title, studio, cast, director, runtime,
+          poster, and synopsis, then save it to your local library.
         </p>
       </div>
 
-      <div className="rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {apiStatus?.youtubeApiConfigured && (
+        <div className="rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-5">
           <h2 className="text-sm font-semibold text-[var(--pf-text-ink)]">
-            Search YouTube for Movies Over 1 Hour
+            Search Full-Length Movies
           </h2>
-          {apiStatus && (
-            <span className="text-xs text-[var(--pf-text-muted)]">
-              {apiStatus.youtubeApiConfigured
-                ? 'YouTube Data API connected'
-                : 'Optional: set YOUTUBE_API_KEY to enable'}
-            </span>
-          )}
-        </div>
 
-        {apiStatus?.youtubeApiConfigured ? (
           <div className="mt-3 space-y-4">
             <form onSubmit={handleYouTubeSearch} className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
@@ -293,7 +286,7 @@ export function SubmitMovieView({
                   value={ytQuery}
                   onChange={(e) => setYtQuery(e.target.value)}
                   placeholder="Search e.g. Star Cinema full movie..."
-                  aria-label="Search YouTube for full Tagalog movies"
+                  aria-label="Search for full Tagalog movies"
                   className="min-h-[44px] w-full rounded-lg border border-[var(--pf-border)] bg-[var(--pf-canvas)] py-2 pr-3 pl-10 text-sm text-[var(--pf-text-ink)] placeholder:text-[var(--pf-text-muted)] focus:border-[var(--pf-accent)] focus:outline-none"
                 />
               </div>
@@ -357,7 +350,7 @@ export function SubmitMovieView({
                         onClick={() => handleSelectSearchResult(item)}
                         className="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-lg border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)] disabled:opacity-50"
                       >
-                        {alreadyAdded ? 'Already Added' : 'Use Film'}
+                        {alreadyAdded ? 'Already Added' : 'Use Title'}
                       </button>
                     </li>
                   );
@@ -365,15 +358,8 @@ export function SubmitMovieView({
               </ul>
             )}
           </div>
-        ) : (
-          <p className="mt-2 text-xs leading-relaxed text-[var(--pf-text-muted)]">
-            Direct YouTube search activates automatically when{' '}
-            <span className="font-mono-tabular">YOUTUBE_API_KEY</span> is set in your
-            environment. Right now, you can paste any YouTube movie URL below to auto-fill
-            details from YouTube and Wikipedia with no API key required.
-          </p>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <form
@@ -395,7 +381,7 @@ export function SubmitMovieView({
               htmlFor="youtube-url"
               className="block text-sm font-medium text-[var(--pf-text-ink)]"
             >
-              YouTube Video URL or ID
+              Video URL or ID
             </label>
             <div className="mt-1.5 flex items-stretch gap-2">
               <input
@@ -576,7 +562,7 @@ export function SubmitMovieView({
                 htmlFor="movie-channel"
                 className="block text-sm font-medium text-[var(--pf-text-ink)]"
               >
-                YouTube Channel
+                Studio / Archive
               </label>
               <input
                 id="movie-channel"
@@ -644,14 +630,14 @@ export function SubmitMovieView({
         <div className="lg:col-span-5">
           <div className="rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-5">
             <h2 className="text-sm font-semibold text-[var(--pf-text-ink)]">
-              Catalog Entry Preview
+              Poster Preview
             </h2>
-            <div className="mt-4 overflow-hidden rounded-lg border border-[var(--pf-border)] bg-[var(--pf-surface-subtle)]">
-              <div className="aspect-video w-full">
+            <div className="mx-auto mt-4 max-w-[260px] overflow-hidden rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface-subtle)]">
+              <div className="aspect-[2/3] w-full">
                 {parsedId ? (
                   <MovieArtwork
                     youtubeId={parsedId}
-                    posterUrl={posterUrl ?? undefined}
+                    posterUrl={posterUrl ?? backdropUrl ?? undefined}
                     title={title.trim() || 'Preview Film'}
                     fallbackArt={getFallbackForGenre(genre)}
                   />
@@ -669,14 +655,14 @@ export function SubmitMovieView({
                   <span aria-hidden="true"> · </span>
                   <span className="font-mono-tabular">{year || '2020'}</span>
                   <span aria-hidden="true"> · </span>
-                  <span>{channelName.trim() || 'YouTube Archive'}</span>
+                  <span>{channelName.trim() || 'Independent Studio'}</span>
                 </p>
                 <p className="mt-1.5 text-base font-semibold text-[var(--pf-text-ink)]">
                   {title.trim() || 'Untitled Tagalog Film'}
                 </p>
                 <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[var(--pf-text-muted)]">
                   {synopsis.trim() ||
-                    'Your compiled synopsis and YouTube stream link will appear here.'}
+                    'Your synopsis and studio details will appear here.'}
                 </p>
               </div>
             </div>

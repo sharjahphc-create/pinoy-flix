@@ -73,6 +73,17 @@ export const OFFICIAL_YOUTUBE_CHANNELS: OfficialYouTubeChannel[] = [
       'Classic Filipino comedies and action films (Vic Sotto, Rudy Fernandez, Bong Revilla Jr.), with several titles available in restored 4K.',
   },
   {
+    id: 'fpj-productions',
+    name: 'FPJ Productions',
+    category: 'studio',
+    handle: '@fpjproductions',
+    url: 'https://www.youtube.com/@fpjproductions',
+    searchQuery: 'FPJ Productions',
+    matchKeywords: ['fpj productions', 'fpjproductions'],
+    highlights:
+      'Official home of Fernando Poe Jr. Productions featuring digitally restored full-length classic Filipino action, drama, and family films with subtitles.',
+  },
+  {
     id: 'cinema-one',
     name: 'Cinema One',
     category: 'network',
@@ -129,8 +140,8 @@ export const OFFICIAL_YOUTUBE_CHANNELS: OfficialYouTubeChannel[] = [
     name: 'Pinoy Unli Comedy & Classic Aggregators',
     category: 'indie',
     url: 'https://www.youtube.com/results?search_query=Pinoy+Unli+Comedy+classic+full+movie',
-    searchQuery: 'FPJ Productions',
-    matchKeywords: ['pinoy unli comedy', 'fpj productions'],
+    searchQuery: 'Pinoy Unli Comedy',
+    matchKeywords: ['pinoy unli comedy'],
     highlights:
       'Smaller channels dedicated to vintage 1980s–1990s Pinoy comedies and classics.',
     note: 'Availability and copyright status on smaller aggregator channels can change frequently compared to official studio accounts.',

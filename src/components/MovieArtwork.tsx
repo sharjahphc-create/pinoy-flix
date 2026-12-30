@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Film } from 'lucide-react';
 import { getYouTubeThumbnailUrl } from '../data/movies';
 
 interface MovieArtworkProps {
@@ -7,19 +6,30 @@ interface MovieArtworkProps {
   title: string;
   fallbackArt: string;
   posterUrl?: string;
+  year?: number;
+  studio?: string;
+  compact?: boolean;
   preferLocalFallback?: boolean;
+  allowYouTubeThumbnail?: boolean;
   className?: string;
 }
 
-type ArtworkStage = 'poster' | 'youtube-sd' | 'youtube-hq' | 'local' | 'typographic';
+type ArtworkStage =
+  | 'poster'
+  | 'youtube-sd'
+  | 'youtube-hq'
+  | 'local'
+  | 'typographic';
 
 function getInitialStage(
   posterUrl?: string,
   preferLocalFallback?: boolean,
+  allowYouTubeThumbnail?: boolean,
 ): ArtworkStage {
   if (preferLocalFallback) return 'local';
   if (posterUrl) return 'poster';
-  return 'youtube-sd';
+  if (allowYouTubeThumbnail) return 'youtube-sd';
+  return 'typographic';
 }
 
 export function MovieArtwork({
@@ -27,16 +37,22 @@ export function MovieArtwork({
   title,
   fallbackArt,
   posterUrl,
+  year,
+  studio,
+  compact = false,
   preferLocalFallback = false,
+  allowYouTubeThumbnail = false,
   className = '',
 }: MovieArtworkProps) {
   const [stage, setStage] = useState<ArtworkStage>(() =>
-    getInitialStage(posterUrl, preferLocalFallback),
+    getInitialStage(posterUrl, preferLocalFallback, allowYouTubeThumbnail),
   );
 
   useEffect(() => {
-    setStage(getInitialStage(posterUrl, preferLocalFallback));
-  }, [youtubeId, posterUrl, preferLocalFallback]);
+    setStage(
+      getInitialStage(posterUrl, preferLocalFallback, allowYouTubeThumbnail),
+    );
+  }, [youtubeId, posterUrl, preferLocalFallback, allowYouTubeThumbnail]);
 
   const src =
     stage === 'poster' && posterUrl
@@ -51,25 +67,54 @@ export function MovieArtwork({
 
   const handleError = () => {
     if (stage === 'poster') {
-      setStage('youtube-sd');
+      setStage(allowYouTubeThumbnail ? 'youtube-sd' : 'typographic');
     } else if (stage === 'youtube-sd') {
       setStage('youtube-hq');
     } else if (stage === 'youtube-hq') {
-      setStage('local');
+      setStage('typographic');
     } else if (stage === 'local') {
       setStage('typographic');
     }
   };
 
   if (stage === 'typographic' || !src) {
+    if (compact) {
+      return (
+        <div
+          className={`flex h-full w-full flex-col justify-between border border-[var(--pf-border)] bg-[var(--pf-surface)] p-1.5 text-left ${className}`}
+        >
+          {year ? (
+            <span className="font-mono-tabular text-[9px] leading-none font-medium text-[var(--pf-accent)]">
+              {year}
+            </span>
+          ) : (
+            <span aria-hidden="true" className="h-1 w-4 bg-[var(--pf-accent)]" />
+          )}
+          <p className="font-display line-clamp-3 text-[9px] leading-tight font-bold text-[var(--pf-text-ink)]">
+            {title}
+          </p>
+        </div>
+      );
+    }
+
     return (
       <div
-        className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-[var(--pf-surface-subtle)] p-4 text-center text-[var(--pf-text-muted)] ${className}`}
+        className={`flex h-full w-full flex-col justify-between border border-[var(--pf-border)] bg-[var(--pf-surface)] p-3.5 text-left ${className}`}
       >
-        <Film className="h-7 w-7 opacity-70" aria-hidden="true" />
-        <span className="line-clamp-2 text-xs font-medium text-[var(--pf-text-ink)]">
+        <div className="flex items-center justify-between gap-2 text-[10px] font-medium tracking-wide text-[var(--pf-text-muted)]">
+          <span className="truncate">{studio || 'Tagalog Cinema'}</span>
+          {year ? (
+            <span className="font-mono-tabular shrink-0 text-[var(--pf-accent)]">
+              {year}
+            </span>
+          ) : null}
+        </div>
+
+        <p className="font-display line-clamp-4 text-base leading-snug font-bold tracking-tight text-balance text-[var(--pf-text-ink)] sm:text-lg">
           {title}
-        </span>
+        </p>
+
+        <div className="h-px w-8 bg-[var(--pf-accent)]" aria-hidden="true" />
       </div>
     );
   }

@@ -343,6 +343,91 @@ async function startServer() {
     });
   });
 
+  const actorPortraitCache = new Map<string, string | null>();
+  app.get('/api/actor-portraits', async (req: Request, res: Response) => {
+    const tmdbKey = process.env.TMDB_API_KEY?.trim();
+    if (!tmdbKey) {
+      res.json({ configured: false, portraits: {} });
+      return;
+    }
+
+    const rawNames = typeof req.query.names === 'string' ? req.query.names : '';
+    const uniqueNames = Array.from(
+      new Set(
+        rawNames
+          .split(',')
+          .map((n) => n.trim())
+          .filter((n) => n.length > 0 && n.length <= 80),
+      ),
+    ).slice(0, 30);
+
+    if (uniqueNames.length === 0) {
+      res.json({ configured: true, portraits: {} });
+      return;
+    }
+
+    const portraits: Record<string, string | null> = {};
+    const toFetch: string[] = [];
+
+    for (const name of uniqueNames) {
+      const key = name.toLowerCase();
+      if (actorPortraitCache.has(key)) {
+        portraits[name] = actorPortraitCache.get(key) ?? null;
+      } else {
+        toFetch.push(name);
+      }
+    }
+
+    const batchSize = 6;
+    for (let i = 0; i < toFetch.length; i += batchSize) {
+      const batch = toFetch.slice(i, i + batchSize);
+      await Promise.all(
+        batch.map(async (name) => {
+          const key = name.toLowerCase();
+          try {
+            const url = `https://api.themoviedb.org/3/search/person?api_key=${encodeURIComponent(
+              tmdbKey,
+            )}&query=${encodeURIComponent(name)}&include_adult=false`;
+            const data = (await fetchJsonWithTimeout(url, 6000)) as {
+              results?: Array<{
+                name?: string;
+                profile_path?: string | null;
+                popularity?: number;
+                known_for_department?: string;
+              }>;
+            } | null;
+            if (!data) {
+              portraits[name] = null;
+              return;
+            }
+            const results = Array.isArray(data.results) ? data.results : [];
+            const withPhoto = results.filter(
+              (r) =>
+                typeof r.profile_path === 'string' &&
+                r.profile_path.startsWith('/'),
+            );
+            const exact = withPhoto.find(
+              (r) => (r.name ?? '').trim().toLowerCase() === key,
+            );
+            const best = exact ?? withPhoto[0];
+            const portraitUrl = best?.profile_path
+              ? `https://image.tmdb.org/t/p/w185${best.profile_path}`
+              : null;
+
+            if (actorPortraitCache.size < 500) {
+              actorPortraitCache.set(key, portraitUrl);
+            }
+            portraits[name] = portraitUrl;
+          } catch {
+            portraits[name] = null;
+          }
+        }),
+      );
+    }
+
+    res.json({ configured: true, portraits });
+  });
+
   app.get('/api/youtube/search', async (req: Request, res: Response) => {
     const ytKey = process.env.YOUTUBE_API_KEY?.trim();
     if (!ytKey) {

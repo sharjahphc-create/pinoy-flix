@@ -95,6 +95,8 @@ export function HeroCarousel({
               youtubeId={movie.youtubeId}
               posterUrl={movie.posterUrl ?? movie.backdropUrl}
               title={movie.title}
+              year={movie.year}
+              studio={movie.channelName}
               fallbackArt={movie.fallbackArt}
               className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]"
             />
@@ -130,8 +132,12 @@ export function HeroCarousel({
                 </span>
               ) : (
                 <>
-                  <span className="font-mono-tabular">{movie.year}</span>
-                  <span aria-hidden="true">·</span>
+                  {movie.year > 0 && (
+                    <>
+                      <span className="font-mono-tabular">{movie.year}</span>
+                      <span aria-hidden="true">·</span>
+                    </>
+                  )}
                   <span className="font-mono-tabular">
                     {formatRuntime(movie.runtimeMinutes)}
                   </span>

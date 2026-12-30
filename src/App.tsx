@@ -10,6 +10,7 @@ import {
   Play,
   Search,
   Settings,
+  Shuffle,
   SlidersHorizontal,
   Sun,
   Trash2,
@@ -43,6 +44,8 @@ import {
   type CatalogMeta,
 } from './services/catalogSync';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { ActionToast, type ToastNotice } from './components/ActionToast';
+import { ActorShelf } from './components/ActorShelf';
 import { HeroCarousel, type HeroSlide } from './components/HeroCarousel';
 import { MovieArtwork } from './components/MovieArtwork';
 import { MovieCard } from './components/MovieCard';
@@ -51,7 +54,6 @@ import { PosterShelf } from './components/PosterShelf';
 import { SettingsView } from './components/SettingsView';
 import { ChannelsView } from './components/ChannelsView';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { PWAInstallButton } from './components/PWAInstallButton';
 import { PlayerView } from './components/PlayerView';
 import { SubmitMovieView } from './components/SubmitMovieView';
 import { formatTimestamp } from './services/sponsorBlock';
@@ -88,6 +90,8 @@ const NAV_ITEMS = [
   { id: 'settings' as const, label: 'Settings', mobileLabel: 'Settings', Icon: Settings },
 ];
 
+const MOBILE_NAV_ITEMS = NAV_ITEMS.filter((item) => item.id !== 'history');
+
 const THEME_OPTIONS = [
   { value: 'system' as const, label: 'System', Icon: Monitor },
   { value: 'light' as const, label: 'Light', Icon: Sun },
@@ -120,19 +124,51 @@ export function App() {
   >('pinoyflix_progress_v1', {});
   const [themePref, setThemePref] = useLocalStorage<ThemePreference>(
     'pinoyflix_theme_v1',
-    'system',
+    'dark',
   );
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('browse');
   const [selectedMovieId, setSelectedMovieId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState<MovieGenre>('All');
+  const [watchlistGenre, setWatchlistGenre] = useState<MovieGenre>('All');
   const [selectedActor, setSelectedActor] = useState<string | null>(null);
+  const [selectedDecade, setSelectedDecade] = useState<number | null>(null);
   const [runtimeFilter, setRuntimeFilter] = useState<RuntimeFilter>('over_1h');
   const [sortOption, setSortOption] = useState<SortOption>('featured');
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [detailsMovieId, setDetailsMovieId] = useState<string | null>(null);
+  const [showFullCatalog, setShowFullCatalog] = useState(false);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback(
+    (message: string, options?: { undoLabel?: string; onUndo?: () => void }) => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setToast({
+        id: Date.now(),
+        message,
+        undoLabel: options?.undoLabel,
+        onUndo: options?.onUndo,
+      });
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, 4500);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -308,69 +344,158 @@ export function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/movies-cache.json', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: { movies?: Array<Partial<TagalogMovie>> } | null) => {
-        if (!payload?.movies || !Array.isArray(payload.movies)) return;
-        const normalized: TagalogMovie[] = payload.movies
-          .filter(
-            (m): m is Partial<TagalogMovie> & { youtubeId: string; title: string } =>
-              typeof m.youtubeId === 'string' && typeof m.title === 'string',
-          )
-          .map((m) => {
-            const genre =
-              m.genre === 'Romance' ||
-              m.genre === 'Drama' ||
-              m.genre === 'Comedy' ||
-              m.genre === 'Action' ||
-              m.genre === 'Horror'
-                ? m.genre
-                : 'Drama';
-            const fallbackArt =
-              genre === 'Romance'
-                ? ROMANCE_STILL_ART
-                : genre === 'Horror'
-                  ? THRILLER_STILL_ART
-                  : genre === 'Drama'
-                    ? DRAMA_STILL_ART
-                    : HERO_BANNER_ART;
-            return {
-              id: m.id || `yt-${m.youtubeId}`,
-              youtubeId: m.youtubeId,
-              title: m.title,
-              year: typeof m.year === 'number' ? m.year : new Date().getFullYear(),
-              runtimeMinutes:
-                typeof m.runtimeMinutes === 'number' && m.runtimeMinutes > 0
-                  ? m.runtimeMinutes
-                  : 100,
-              genre,
-              director: m.director || 'Independent Release',
-              cast:
-                Array.isArray(m.cast) && m.cast.length > 0
-                  ? m.cast
-                  : ['Featured Filipino Cast'],
-              channelName: m.channelName || 'Independent Studio',
-              channelUrl:
-                m.channelUrl || `https://www.youtube.com/watch?v=${m.youtubeId}`,
-              synopsis:
-                m.synopsis || 'Full-length Tagalog feature film.',
-              restored: Boolean(m.restored),
-              posterUrl:
-                typeof m.posterUrl === 'string' && m.posterUrl.trim()
-                  ? m.posterUrl.trim()
-                  : undefined,
-              backdropUrl:
-                typeof m.backdropUrl === 'string' && m.backdropUrl.trim()
-                  ? m.backdropUrl.trim()
-                  : undefined,
-              fallbackArt,
-            };
+    const GITHUB_CACHE_URL =
+      'https://raw.githubusercontent.com/sharjahphc-create/pinoy-flix/main/public/movies-cache.json';
+    const EXCLUDED_YT_IDS = new Set([
+      'AhAxE6usNKg', // Telugu Classic Cinema
+      'zDxtvcnw30Y', // TeluguOne
+      'GYIn_zqSUn4', // MovieSphere English action
+      'WJ-y4enj2oI', // Duplicate Bar Boys
+      'UzvAKY6Xbno', // Duplicate Bar Boys
+      'qiRllTy1j_A', // Duplicate Bar Boys
+    ]);
+    const EXCLUDED_CHANNEL_RE = /\b(telugu|moviesphere)\b/i;
+
+    const normalizeList = (
+      payload: { movies?: Array<Partial<TagalogMovie>> } | null,
+    ): TagalogMovie[] => {
+      if (!payload?.movies || !Array.isArray(payload.movies)) return [];
+      return payload.movies
+        .filter(
+          (
+            m,
+          ): m is Partial<TagalogMovie> & {
+            youtubeId: string;
+            title: string;
+          } =>
+            typeof m.youtubeId === 'string' &&
+            typeof m.title === 'string' &&
+            !EXCLUDED_YT_IDS.has(m.youtubeId) &&
+            !EXCLUDED_CHANNEL_RE.test(m.channelName ?? ''),
+        )
+        .map((m) => {
+          const genre =
+            m.genre === 'Romance' ||
+            m.genre === 'Drama' ||
+            m.genre === 'Comedy' ||
+            m.genre === 'Action' ||
+            m.genre === 'Horror'
+              ? m.genre
+              : 'Drama';
+          const fallbackArt =
+            genre === 'Romance'
+              ? ROMANCE_STILL_ART
+              : genre === 'Horror'
+                ? THRILLER_STILL_ART
+                : genre === 'Drama'
+                  ? DRAMA_STILL_ART
+                  : HERO_BANNER_ART;
+          return {
+            id: m.id || `yt-${m.youtubeId}`,
+            youtubeId: m.youtubeId,
+            title: m.title,
+            year: typeof m.year === 'number' ? m.year : 0,
+            runtimeMinutes:
+              typeof m.runtimeMinutes === 'number' && m.runtimeMinutes > 0
+                ? m.runtimeMinutes
+                : 100,
+            genre,
+            director: m.director || 'Independent Release',
+            cast:
+              Array.isArray(m.cast) && m.cast.length > 0
+                ? m.cast
+                : ['Featured Filipino Cast'],
+            channelName: m.channelName || 'Independent Studio',
+            channelUrl:
+              m.channelUrl || `https://www.youtube.com/watch?v=${m.youtubeId}`,
+            synopsis: m.synopsis || 'Full-length Tagalog feature film.',
+            restored: Boolean(m.restored),
+            posterUrl:
+              typeof m.posterUrl === 'string' && m.posterUrl.trim()
+                ? m.posterUrl.trim()
+                : undefined,
+            backdropUrl:
+              typeof m.backdropUrl === 'string' && m.backdropUrl.trim()
+                ? m.backdropUrl.trim()
+                : undefined,
+            fallbackArt,
+          };
+        });
+    };
+
+    const mergeFeeds = (
+      remote: TagalogMovie[],
+      local: TagalogMovie[],
+    ): TagalogMovie[] => {
+      const localByYt = new Map(local.map((m) => [m.youtubeId, m]));
+      const seen = new Set<string>();
+      const merged: TagalogMovie[] = [];
+
+      // Start with live GitHub feed so newly discovered films appear automatically,
+      // while preserving any richer local poster/title fix if GitHub doesn't have it yet.
+      for (const rm of remote) {
+        seen.add(rm.youtubeId);
+        const lm = localByYt.get(rm.youtubeId);
+        if (lm && !rm.posterUrl && lm.posterUrl) {
+          merged.push(lm);
+        } else if (lm) {
+          merged.push({
+            ...rm,
+            posterUrl: rm.posterUrl ?? lm.posterUrl,
+            backdropUrl: rm.backdropUrl ?? lm.backdropUrl,
           });
-        setCachedMovies(normalized);
+        } else {
+          merged.push(rm);
+        }
+      }
+
+      for (const lm of local) {
+        if (!seen.has(lm.youtubeId)) {
+          merged.push(lm);
+        }
+      }
+      return merged;
+    };
+
+    let localMovies: TagalogMovie[] = [];
+    let remoteMovies: TagalogMovie[] = [];
+
+    const fetchLocal = fetch('/movies-cache.json', {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        localMovies = normalizeList(payload);
+        if (localMovies.length > 0) {
+          setCachedMovies(
+            remoteMovies.length > 0
+              ? mergeFeeds(remoteMovies, localMovies)
+              : localMovies,
+          );
+        }
+      })
+      .catch(() => {});
+
+    const fetchRemote = fetch(GITHUB_CACHE_URL, {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        remoteMovies = normalizeList(payload);
+        if (remoteMovies.length > 0) {
+          setCachedMovies(
+            localMovies.length > 0
+              ? mergeFeeds(remoteMovies, localMovies)
+              : remoteMovies,
+          );
+        }
       })
       .catch(() => {
-        // Keep bundled INITIAL_MOVIES when offline before first cache
+        // Offline or GitHub unavailable — local bundled cache remains active
       });
+
+    void Promise.allSettled([fetchLocal, fetchRemote]);
     return () => controller.abort();
   }, []);
 
@@ -402,6 +527,26 @@ export function App() {
     }
     return combined;
   }, [customMovies, firestoreMovies, cachedMovies]);
+
+  const deepLinkHandledRef = useRef(false);
+  useEffect(() => {
+    if (deepLinkHandledRef.current || allMovies.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const sharedYtId = params.get('movie')?.trim();
+    if (!sharedYtId) {
+      deepLinkHandledRef.current = true;
+      return;
+    }
+    const found = allMovies.find((m) => m.youtubeId === sharedYtId);
+    if (found) {
+      deepLinkHandledRef.current = true;
+      setDetailsMovieId(found.id);
+      params.delete('movie');
+      const nextSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [allMovies]);
 
   const movieById = useMemo(() => {
     const map = new Map<string, TagalogMovie>();
@@ -460,6 +605,20 @@ export function App() {
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }, [allMovies]);
 
+  const availableDecades = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const movie of allMovies) {
+      if (movie.year >= 1950) {
+        const decade = Math.floor(movie.year / 10) * 10;
+        counts.set(decade, (counts.get(decade) ?? 0) + 1);
+      }
+    }
+    return [...counts.entries()]
+      .filter(([, count]) => count >= 3)
+      .sort((a, b) => b[0] - a[0])
+      .map(([decade, count]) => ({ decade, count }));
+  }, [allMovies]);
+
   const filteredMovies = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const actorLower = selectedActor?.trim().toLowerCase() ?? null;
@@ -472,6 +631,12 @@ export function App() {
         return false;
       }
       if (selectedGenre !== 'All' && movie.genre !== selectedGenre) {
+        return false;
+      }
+      if (
+        selectedDecade !== null &&
+        Math.floor(movie.year / 10) * 10 !== selectedDecade
+      ) {
         return false;
       }
       if (
@@ -491,16 +656,26 @@ export function App() {
     });
 
     if (sortOption === 'newest') {
-      return [...list].sort((a, b) => b.year - a.year);
+      return [...list].sort((a, b) => (b.year || 0) - (a.year || 0));
     }
     if (sortOption === 'oldest') {
-      return [...list].sort((a, b) => a.year - b.year);
+      return [...list].sort(
+        (a, b) => (a.year > 0 ? a.year : 9999) - (b.year > 0 ? b.year : 9999),
+      );
     }
     if (sortOption === 'title') {
       return [...list].sort((a, b) => a.title.localeCompare(b.title));
     }
     return list;
-  }, [allMovies, searchQuery, selectedGenre, selectedActor, runtimeFilter, sortOption]);
+  }, [
+    allMovies,
+    searchQuery,
+    selectedGenre,
+    selectedActor,
+    selectedDecade,
+    runtimeFilter,
+    sortOption,
+  ]);
 
   const watchlistMovies = useMemo(
     () =>
@@ -572,6 +747,29 @@ export function App() {
         .slice(0, 14),
     [allMovies],
   );
+
+  const becauseYouWatched = useMemo(() => {
+    const recent = historyItems[0]?.movie;
+    if (!recent) return null;
+    const watchedIds = new Set(historyItems.map((item) => item.movie.id));
+    const recentCast = new Set(
+      recent.cast
+        .filter((a) => !/featured filipino cast/i.test(a))
+        .map((a) => a.toLowerCase()),
+    );
+    const candidates = allMovies.filter((m) => !watchedIds.has(m.id));
+    const castMatches = candidates.filter((m) =>
+      m.cast.some((a) => recentCast.has(a.toLowerCase())),
+    );
+    const genreMatches = candidates.filter(
+      (m) =>
+        m.genre === recent.genre &&
+        !castMatches.some((cm) => cm.id === m.id),
+    );
+    const combined = [...castMatches, ...genreMatches].slice(0, 10);
+    if (combined.length < 3) return null;
+    return { seedTitle: recent.title, movies: combined };
+  }, [historyItems, allMovies]);
 
   const restoredMovies = useMemo(
     () => allMovies.filter((m) => m.restored),
@@ -660,7 +858,33 @@ export function App() {
     return [...sameGenre, ...diffGenre].slice(0, 6);
   }, [allMovies, selectedMovie]);
 
+  const detailsSimilarMovies = useMemo(() => {
+    if (!detailsMovie) return [];
+    const seedCast = new Set(
+      detailsMovie.cast
+        .filter((a) => !/featured filipino cast/i.test(a))
+        .map((a) => a.toLowerCase()),
+    );
+    const candidates = allMovies.filter((m) => m.id !== detailsMovie.id);
+    return [...candidates]
+      .sort((a, b) => {
+        const aCast = a.cast.some((actor) => seedCast.has(actor.toLowerCase()))
+          ? 2
+          : 0;
+        const bCast = b.cast.some((actor) => seedCast.has(actor.toLowerCase()))
+          ? 2
+          : 0;
+        const aGenre = a.genre === detailsMovie.genre ? 1 : 0;
+        const bGenre = b.genre === detailsMovie.genre ? 1 : 0;
+        const aPoster = a.posterUrl ? 0.5 : 0;
+        const bPoster = b.posterUrl ? 0.5 : 0;
+        return bCast + bGenre + bPoster - (aCast + aGenre + aPoster);
+      })
+      .slice(0, 4);
+  }, [allMovies, detailsMovie]);
+
   const handlePlayMovie = (movie: TagalogMovie) => {
+    setDetailsMovieId(null);
     setSelectedMovieId(movie.id);
     setHistory((prev) => {
       const filtered = prev.filter((item) => item.movieId !== movie.id);
@@ -672,7 +896,56 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleInspectMovie = (movie: TagalogMovie) => {
+    setDetailsMovieId(movie.id);
+  };
+
+  const handleSurpriseMe = () => {
+    const basePool = filteredMovies.length > 0 ? filteredMovies : allMovies;
+    const posteredPool = basePool.filter(
+      (m) => Boolean(m.posterUrl) && m.id !== detailsMovieId,
+    );
+    const pool = posteredPool.length > 0 ? posteredPool : basePool;
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) {
+      setDetailsMovieId(pick.id);
+    }
+  };
+
+  const handleShareMovie = async (movie: TagalogMovie) => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?movie=${encodeURIComponent(
+      movie.youtubeId,
+    )}`;
+    const shareTitle = `${movie.title} — Pinoy Flix`;
+    const shareText = `Watch ${movie.title}${movie.year > 0 ? ` (${movie.year})` : ''} full Tagalog movie on Pinoy Flix`;
+
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast(`Link copied for "${movie.title}"`);
+    } catch {
+      showToast('Could not copy share link on this device');
+    }
+  };
+
   const handleToggleSave = (movieId: string) => {
+    const movie = movieById.get(movieId);
+    const title = movie?.title ?? 'Film';
     const willSave = !watchlistIds.includes(movieId);
     setWatchlistIds((prev) =>
       prev.includes(movieId)
@@ -686,6 +959,55 @@ export function App() {
         void removeCloudWatchlistItem(currentUser.uid, movieId).catch(() => {});
       }
     }
+    if (willSave) {
+      showToast(`Saved "${title}" to Watchlist`);
+    } else {
+      showToast(`Removed "${title}" from Watchlist`, {
+        onUndo: () => {
+          setWatchlistIds((prev) =>
+            prev.includes(movieId) ? prev : [movieId, ...prev],
+          );
+          if (currentUser?.emailVerified) {
+            void saveCloudWatchlistItem(currentUser.uid, movieId).catch(
+              () => {},
+            );
+          }
+        },
+      });
+    }
+  };
+
+  const handleClearWatchlist = () => {
+    if (watchlistIds.length === 0) return;
+    const prevIds = [...watchlistIds];
+    const prevGenre = watchlistGenre;
+    setWatchlistIds([]);
+    setWatchlistGenre('All');
+    showToast(
+      `Cleared ${prevIds.length} ${prevIds.length === 1 ? 'film' : 'films'} from Watchlist`,
+      {
+        onUndo: () => {
+          setWatchlistIds(prevIds);
+          setWatchlistGenre(prevGenre);
+        },
+      },
+    );
+  };
+
+  const handleClearHistory = () => {
+    if (history.length === 0 && Object.keys(playbackProgress).length === 0) {
+      return;
+    }
+    const prevHistory = [...history];
+    const prevProgress = { ...playbackProgress };
+    setHistory([]);
+    setPlaybackProgress({});
+    showToast('Cleared watch history and progress', {
+      onUndo: () => {
+        setHistory(prevHistory);
+        setPlaybackProgress(prevProgress);
+      },
+    });
   };
 
   const handleAddMovie = (newMovie: TagalogMovie) => {
@@ -745,6 +1067,11 @@ export function App() {
   );
 
   const handleDeleteCustomMovie = (movieId: string) => {
+    const removedMovie = customMovies.find((m) => m.id === movieId);
+    const wasInWatchlist = watchlistIds.includes(movieId);
+    const prevHistoryEntry = history.find((entry) => entry.movieId === movieId);
+    const prevProgressEntry = playbackProgress[movieId];
+
     setCustomMovies((prev) => prev.filter((m) => m.id !== movieId));
     setWatchlistIds((prev) => prev.filter((id) => id !== movieId));
     setHistory((prev) => prev.filter((entry) => entry.movieId !== movieId));
@@ -756,6 +1083,32 @@ export function App() {
     });
     if (selectedMovieId === movieId) {
       setSelectedMovieId(null);
+    }
+
+    if (removedMovie) {
+      showToast(`Removed "${removedMovie.title}"`, {
+        onUndo: () => {
+          setCustomMovies((prev) =>
+            prev.some((m) => m.id === removedMovie.id)
+              ? prev
+              : [removedMovie, ...prev],
+          );
+          if (wasInWatchlist) {
+            setWatchlistIds((prev) =>
+              prev.includes(movieId) ? prev : [movieId, ...prev],
+            );
+          }
+          if (prevHistoryEntry) {
+            setHistory((prev) => [prevHistoryEntry, ...prev]);
+          }
+          if (prevProgressEntry) {
+            setPlaybackProgress((prev) => ({
+              ...prev,
+              [movieId]: prevProgressEntry,
+            }));
+          }
+        },
+      });
     }
   };
 
@@ -770,6 +1123,7 @@ export function App() {
     setSelectedMovieId(null);
     setSelectedGenre('All');
     setSelectedActor(null);
+    setSelectedDecade(null);
     setSearchQuery(query);
     setActiveTab('browse');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -778,9 +1132,21 @@ export function App() {
   const handleFilterByActor = (actorName: string) => {
     setSelectedMovieId(null);
     setSelectedGenre('All');
+    setSelectedDecade(null);
     setSearchQuery('');
     setRuntimeFilter('all');
     setSelectedActor(actorName);
+    setActiveTab('browse');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleFilterByDecade = (decade: number) => {
+    setSelectedMovieId(null);
+    setSelectedGenre('All');
+    setSelectedActor(null);
+    setSearchQuery('');
+    setRuntimeFilter('all');
+    setSelectedDecade(decade);
     setActiveTab('browse');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -789,6 +1155,7 @@ export function App() {
     setSearchQuery('');
     setSelectedGenre('All');
     setSelectedActor(null);
+    setSelectedDecade(null);
     setRuntimeFilter('over_1h');
     setSortOption('featured');
   };
@@ -796,6 +1163,7 @@ export function App() {
   const activeFilterCount =
     (selectedGenre !== 'All' ? 1 : 0) +
     (selectedActor ? 1 : 0) +
+    (selectedDecade !== null ? 1 : 0) +
     (runtimeFilter !== 'over_1h' ? 1 : 0) +
     (sortOption !== 'featured' ? 1 : 0);
 
@@ -803,6 +1171,7 @@ export function App() {
     activeTab === 'browse' &&
     !selectedMovie &&
     !selectedActor &&
+    selectedDecade === null &&
     searchQuery.trim() === '' &&
     selectedGenre === 'All' &&
     runtimeFilter !== 'over_2h' &&
@@ -900,21 +1269,31 @@ export function App() {
             </a>
 
             <div className="flex items-center gap-2 shrink-0">
-              <PWAInstallButton variant="compact" />
               {!selectedMovie && activeTab === 'browse' && (
-                <button
-                  type="button"
-                  onClick={() => setMobileSearchOpen((open) => !open)}
-                  aria-label="Toggle search bar"
-                  aria-expanded={mobileSearchOpen || Boolean(searchQuery)}
-                  className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors active:scale-[0.96] ${
-                    mobileSearchOpen || searchQuery
-                      ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
-                      : 'border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-ink)]'
-                  }`}
-                >
-                  <Search className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={handleSurpriseMe}
+                    aria-label="Surprise me with a random Tagalog movie"
+                    title="Surprise Me"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)] active:scale-[0.96]"
+                  >
+                    <Shuffle className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileSearchOpen((open) => !open)}
+                    aria-label="Toggle search bar"
+                    aria-expanded={mobileSearchOpen || Boolean(searchQuery)}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors active:scale-[0.96] ${
+                      mobileSearchOpen || searchQuery
+                        ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
+                        : 'border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-ink)]'
+                    }`}
+                  >
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -959,6 +1338,7 @@ export function App() {
             <ChannelsView
               movies={allMovies}
               onFilterByChannel={handleFilterByChannel}
+              onPlayMovie={handleInspectMovie}
             />
           ) : activeTab === 'settings' ? (
             <SettingsView
@@ -979,11 +1359,9 @@ export function App() {
               onSignOut={() => void handleSignOut()}
               onSyncNow={() => void runCatalogSync('manual')}
               onGoToSubmit={() => handleTabChange('submit')}
-              onClearWatchlist={() => setWatchlistIds([])}
-              onClearHistory={() => {
-                setHistory([]);
-                setPlaybackProgress({});
-              }}
+              onGoToHistory={() => handleTabChange('history')}
+              onClearWatchlist={handleClearWatchlist}
+              onClearHistory={handleClearHistory}
             />
           ) : activeTab === 'submit' ? (
             <SubmitMovieView
@@ -992,63 +1370,129 @@ export function App() {
               onCancel={() => setActiveTab('settings')}
             />
           ) : activeTab === 'watchlist' ? (
-            <section aria-label="Saved Watchlist" className="space-y-6">
-              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--pf-border)] pb-5">
-                <div>
-                  <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--pf-text-ink)] sm:text-3xl">
-                    Watchlist
-                  </h1>
-                  <p className="mt-1 text-sm text-[var(--pf-text-muted)]">
-                    Saved full-length Tagalog movies available offline in your queue.
-                  </p>
-                </div>
-                {watchlistMovies.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setWatchlistIds([])}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2 text-xs font-medium text-[var(--pf-danger)] transition-colors hover:bg-[var(--pf-surface-subtle)]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Clear Watchlist</span>
-                  </button>
-                )}
-              </div>
+            (() => {
+              const filteredWatchlist =
+                watchlistGenre === 'All'
+                  ? watchlistMovies
+                  : watchlistMovies.filter((m) => m.genre === watchlistGenre);
+              const watchlistGenres = Array.from(
+                new Set(watchlistMovies.map((m) => m.genre)),
+              );
+              return (
+                <section aria-label="Saved Watchlist" className="space-y-6">
+                  <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--pf-border)] pb-5">
+                    <div>
+                      <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--pf-text-ink)] sm:text-3xl">
+                        Watchlist
+                      </h1>
+                      <p className="mt-1 text-sm text-[var(--pf-text-muted)]">
+                        {watchlistMovies.length > 0 ? (
+                          <>
+                            <span className="font-mono-tabular">
+                              {watchlistMovies.length}
+                            </span>{' '}
+                            {watchlistMovies.length === 1 ? 'film' : 'films'} queued
+                            to stream whenever you are ready.
+                          </>
+                        ) : (
+                          'Your personal queue of full-length Tagalog films ready to stream.'
+                        )}
+                      </p>
+                    </div>
+                    {watchlistMovies.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleClearWatchlist}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2 text-xs font-medium text-[var(--pf-danger)] transition-colors hover:bg-[var(--pf-surface-subtle)]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Clear Watchlist</span>
+                      </button>
+                    )}
+                  </div>
 
-              {watchlistMovies.length === 0 ? (
-                <div className="rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-6 py-14 text-center">
-                  <Bookmark
-                    className="mx-auto h-8 w-8 text-[var(--pf-text-muted)]"
-                    aria-hidden="true"
-                  />
-                  <h2 className="mt-3 text-base font-semibold text-[var(--pf-text-ink)]">
-                    Your watchlist is empty
-                  </h2>
-                  <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--pf-text-muted)]">
-                    Tap the bookmark button on any movie to keep a queue ready for
-                    later.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange('browse')}
-                    className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-[var(--pf-accent)] px-5 py-2 text-sm font-medium text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)]"
-                  >
-                    Browse Movies
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                  {watchlistMovies.map((movie) => (
-                    <MovieCard
-                      key={movie.id}
-                      movie={movie}
-                      isSaved={true}
-                      onPlay={handlePlayMovie}
-                      onToggleSave={handleToggleSave}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
+                  {watchlistMovies.length === 0 ? (
+                    <div className="rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-6 py-14 text-center">
+                      <Bookmark
+                        className="mx-auto h-8 w-8 text-[var(--pf-text-muted)]"
+                        aria-hidden="true"
+                      />
+                      <h2 className="mt-3 text-base font-semibold text-[var(--pf-text-ink)]">
+                        Your watchlist is empty
+                      </h2>
+                      <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--pf-text-muted)]">
+                        Tap the bookmark button on any movie to keep a queue ready
+                        for later.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleTabChange('browse')}
+                        className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-[var(--pf-accent)] px-5 py-2 text-sm font-medium text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)]"
+                      >
+                        Browse Movies
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      {watchlistMovies.length >= 4 && watchlistGenres.length > 1 && (
+                        <div
+                          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+                          role="group"
+                          aria-label="Filter watchlist by genre"
+                        >
+                          {(['All', ...watchlistGenres] as MovieGenre[]).map(
+                            (genre) => {
+                              const active = watchlistGenre === genre;
+                              return (
+                                <button
+                                  key={genre}
+                                  type="button"
+                                  onClick={() => setWatchlistGenre(genre)}
+                                  className={`min-h-[38px] shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                                    active
+                                      ? 'bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
+                                      : 'border border-[var(--pf-border)] bg-[var(--pf-surface)] text-[var(--pf-text-ink)] hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]'
+                                  }`}
+                                >
+                                  {genre}
+                                </button>
+                              );
+                            },
+                          )}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                        {filteredWatchlist.map((movie) => {
+                          const saved = playbackProgress[movie.id];
+                          const pct =
+                            saved && saved.durationSeconds > 0
+                              ? Math.min(
+                                  100,
+                                  Math.round(
+                                    (saved.currentSeconds / saved.durationSeconds) *
+                                      100,
+                                  ),
+                                )
+                              : 0;
+                          return (
+                            <MovieCard
+                              key={movie.id}
+                              movie={movie}
+                              isSaved={true}
+                              isPreview={true}
+                              progressPercent={pct >= 3 ? pct : 0}
+                              onPlay={handleInspectMovie}
+                              onToggleSave={handleToggleSave}
+                            />
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </section>
+              );
+            })()
           ) : activeTab === 'history' ? (
             <section aria-label="Watch History" className="space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--pf-border)] pb-5">
@@ -1063,10 +1507,7 @@ export function App() {
                 {historyItems.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setHistory([]);
-                      setPlaybackProgress({});
-                    }}
+                    onClick={handleClearHistory}
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2 text-xs font-medium text-[var(--pf-danger)] transition-colors hover:bg-[var(--pf-surface-subtle)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1121,13 +1562,16 @@ export function App() {
                             <button
                               type="button"
                               onClick={() => handlePlayMovie(movie)}
-                              className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--pf-surface-subtle)]"
+                              className="relative aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-lg bg-[var(--pf-surface-subtle)] sm:w-14"
                               aria-label={`Resume ${movie.title}`}
                             >
                               <MovieArtwork
                                 youtubeId={movie.youtubeId}
-                                posterUrl={movie.backdropUrl ?? movie.posterUrl}
+                                posterUrl={movie.posterUrl ?? movie.backdropUrl}
                                 title={movie.title}
+                                year={movie.year}
+                                studio={movie.channelName}
+                                compact
                                 fallbackArt={movie.fallbackArt}
                               />
                               {progressPct > 0 && (
@@ -1146,10 +1590,14 @@ export function App() {
                             <div className="min-w-0 flex-1">
                               <p className="text-xs text-[var(--pf-text-muted)]">
                                 <span>{movie.genre}</span>
-                                <span aria-hidden="true"> · </span>
-                                <span className="font-mono-tabular">
-                                  {movie.year}
-                                </span>
+                                {movie.year > 0 && (
+                                  <>
+                                    <span aria-hidden="true"> · </span>
+                                    <span className="font-mono-tabular">
+                                      {movie.year}
+                                    </span>
+                                  </>
+                                )}
                                 <span aria-hidden="true"> · </span>
                                 <span>{movie.channelName}</span>
                               </p>
@@ -1280,6 +1728,15 @@ export function App() {
                     <option value="oldest">Sort: Oldest</option>
                     <option value="title">Sort: A–Z</option>
                   </select>
+
+                  <button
+                    type="button"
+                    onClick={handleSurpriseMe}
+                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3.5 py-2 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)] active:scale-[0.97]"
+                  >
+                    <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Surprise Me</span>
+                  </button>
                 </div>
               </div>
 
@@ -1391,7 +1848,7 @@ export function App() {
                   movies={newlyAddedMovies}
                   watchlistSet={watchlistSet}
                   showStudioLabel={true}
-                  onPlay={handlePlayMovie}
+                  onPlay={handleInspectMovie}
                   onToggleSave={handleToggleSave}
                   onSeeAll={() => {
                     setSortOption('newest');
@@ -1400,52 +1857,12 @@ export function App() {
                 />
               )}
 
-              {/* Browse by Star Shelf */}
+              {/* Browse by Star Portrait Shelf */}
               {showSpotlight && popularActors.length > 0 && (
-                <section aria-label="Browse by star" className="space-y-3">
-                  <div className="flex items-end justify-between gap-2">
-                    <div>
-                      <h2 className="font-display text-lg font-semibold text-[var(--pf-text-ink)]">
-                        Browse by Star
-                      </h2>
-                      <p className="mt-0.5 text-xs text-[var(--pf-text-muted)]">
-                        Tap a Filipino actor to see all their full movies
-                      </p>
-                    </div>
-                  </div>
-                  <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
-                    {popularActors.map(({ name, count }) => {
-                      const parts = name.replace(/\./g, '').split(/\s+/).filter(Boolean);
-                      const initials =
-                        parts.length >= 2
-                          ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
-                          : (parts[0]?.slice(0, 2) ?? 'PF').toUpperCase();
-                      return (
-                        <button
-                          key={name}
-                          type="button"
-                          onClick={() => handleFilterByActor(name)}
-                          className="group flex min-h-[60px] min-w-[152px] shrink-0 snap-start items-center gap-3 rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--pf-accent)] active:scale-[0.98]"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--pf-surface-subtle)] text-xs font-semibold text-[var(--pf-text-ink)] transition-colors group-hover:bg-[var(--pf-accent)] group-hover:text-[var(--pf-accent-contrast)]"
-                          >
-                            {initials}
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-xs font-semibold text-[var(--pf-text-ink)] sm:text-sm">
-                              {name}
-                            </span>
-                            <span className="mt-0.5 block font-mono-tabular text-[11px] text-[var(--pf-text-muted)]">
-                              {count} {count === 1 ? 'film' : 'films'}
-                            </span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
+                <ActorShelf
+                  actors={popularActors}
+                  onSelectActor={handleFilterByActor}
+                />
               )}
 
               {/* Curated Streaming Discovery Shelves */}
@@ -1456,7 +1873,7 @@ export function App() {
                     subtitle="Remastered Filipino cinema ready to stream"
                     movies={restoredMovies}
                     watchlistSet={watchlistSet}
-                    onPlay={handlePlayMovie}
+                    onPlay={handleInspectMovie}
                     onToggleSave={handleToggleSave}
                   />
 
@@ -1465,99 +1882,181 @@ export function App() {
                     subtitle="Timeless Tagalog films from the 1970s to 2009"
                     movies={classicMovies}
                     watchlistSet={watchlistSet}
-                    onPlay={handlePlayMovie}
+                    onPlay={handleInspectMovie}
                     onToggleSave={handleToggleSave}
                   />
 
-                  {studioShelves.map((shelf) => (
+                  {availableDecades.length > 0 && (
+                    <section aria-label="Browse by Decade" className="space-y-3">
+                      <div className="flex items-end justify-between gap-4">
+                        <div>
+                          <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--pf-text-ink)] sm:text-xl">
+                            Browse by Decade
+                          </h2>
+                          <p className="mt-0.5 text-xs text-[var(--pf-text-muted)]">
+                            Jump straight to an era of Philippine cinema
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:gap-3 sm:px-0">
+                        {availableDecades.map(({ decade, count }) => (
+                          <button
+                            key={decade}
+                            type="button"
+                            onClick={() => handleFilterByDecade(decade)}
+                            className="group flex min-h-[76px] min-w-[116px] shrink-0 flex-col items-start justify-between rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-3 text-left transition-colors hover:border-[var(--pf-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)] sm:min-w-[132px]"
+                          >
+                            <span className="font-display text-xl leading-none font-bold tracking-tight text-[var(--pf-text-ink)] transition-colors group-hover:text-[var(--pf-accent)]">
+                              {decade}s
+                            </span>
+                            <span className="font-mono-tabular mt-2 text-xs text-[var(--pf-text-muted)]">
+                              {count} {count === 1 ? 'film' : 'films'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {becauseYouWatched && (
+                    <PosterShelf
+                      title={`Because you watched ${becauseYouWatched.seedTitle}`}
+                      subtitle="Similar cast and genre picks from the catalog"
+                      movies={becauseYouWatched.movies}
+                      watchlistSet={watchlistSet}
+                      onPlay={handleInspectMovie}
+                      onToggleSave={handleToggleSave}
+                    />
+                  )}
+
+                  {studioShelves.slice(0, 4).map((shelf) => (
                     <PosterShelf
                       key={shelf.name}
                       title={shelf.name}
                       subtitle={shelf.subtitle}
                       movies={shelf.movies}
                       watchlistSet={watchlistSet}
-                      onPlay={handlePlayMovie}
+                      onPlay={handleInspectMovie}
                       onToggleSave={handleToggleSave}
                       onSeeAll={() => handleFilterByChannel(shelf.query)}
                     />
                   ))}
+
+                  <div className="flex flex-wrap items-center justify-center gap-3 border-t border-[var(--pf-border)] pt-6">
+                    {!showFullCatalog && (
+                      <button
+                        type="button"
+                        onClick={() => setShowFullCatalog(true)}
+                        className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--pf-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)] active:scale-[0.98]"
+                      >
+                        <span>Browse All {filteredMovies.length} Films</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('channels')}
+                      className="inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-5 py-2.5 text-sm font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                    >
+                      <span>All Studios</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {/* Movie Grid */}
-              <section aria-label="Tagalog Movie Directory" className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <h2 className="font-display text-lg font-semibold text-[var(--pf-text-ink)] sm:text-xl">
-                      {selectedActor
-                        ? `Starring ${selectedActor}`
-                        : selectedGenre === 'All'
-                          ? 'Full Catalog'
-                          : `${selectedGenre} Films`}
-                    </h2>
-                    {selectedActor && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedActor(null);
-                          setRuntimeFilter('over_1h');
-                        }}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3 py-1 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-                      >
-                        <X className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Clear</span>
-                      </button>
-                    )}
-                  </div>
-                  <p className="font-mono-tabular text-xs text-[var(--pf-text-muted)] sm:hidden">
-                    {filteredMovies.length} films
-                  </p>
-                </div>
-
-                {filteredMovies.length === 0 ? (
-                  <div className="rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-6 py-14 text-center">
-                    <Film
-                      className="mx-auto h-8 w-8 text-[var(--pf-text-muted)]"
-                      aria-hidden="true"
-                    />
-                    <h3 className="mt-3 text-base font-semibold text-[var(--pf-text-ink)]">
-                      No matching Tagalog movies
-                    </h3>
-                    <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--pf-text-muted)]">
-                      Try another search term, reset your filters, or add a title
-                      link directly.
-                    </p>
-                    <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                      <button
-                        type="button"
-                        onClick={resetFilters}
-                        className="min-h-[44px] rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-4 py-2 text-sm font-medium text-[var(--pf-text-ink)] hover:bg-[var(--pf-surface-subtle)]"
-                      >
-                        Reset Filters
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleTabChange('submit')}
-                        className="min-h-[44px] rounded-xl bg-[var(--pf-accent)] px-4 py-2 text-sm font-medium text-[var(--pf-accent-contrast)] hover:bg-[var(--pf-accent-hover)]"
-                      >
-                        Add Title
-                      </button>
+              {/* Movie Grid (shown when filtering/searching or when Browse All is tapped) */}
+              {(!showSpotlight || showFullCatalog) && (
+                <section aria-label="Tagalog Movie Directory" className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <h2 className="font-display text-lg font-semibold text-[var(--pf-text-ink)] sm:text-xl">
+                        {selectedActor
+                          ? `Starring ${selectedActor}`
+                          : selectedDecade !== null
+                            ? `${selectedDecade}s Tagalog Films`
+                            : selectedGenre === 'All'
+                              ? 'Full Catalog'
+                              : `${selectedGenre} Films`}
+                      </h2>
+                      {(selectedActor ||
+                        selectedDecade !== null ||
+                        (showSpotlight && showFullCatalog)) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (selectedActor) {
+                              setSelectedActor(null);
+                              setRuntimeFilter('over_1h');
+                            } else if (selectedDecade !== null) {
+                              setSelectedDecade(null);
+                              setRuntimeFilter('over_1h');
+                            } else {
+                              setShowFullCatalog(false);
+                            }
+                          }}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3 py-1 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {selectedActor || selectedDecade !== null
+                              ? 'Clear'
+                              : 'Hide'}
+                          </span>
+                        </button>
+                      )}
                     </div>
+                    <p className="font-mono-tabular text-xs text-[var(--pf-text-muted)] sm:hidden">
+                      {filteredMovies.length} films
+                    </p>
                   </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                    {filteredMovies.map((movie) => (
-                      <MovieCard
-                        key={movie.id}
-                        movie={movie}
-                        isSaved={watchlistSet.has(movie.id)}
-                        onPlay={handlePlayMovie}
-                        onToggleSave={handleToggleSave}
+
+                  {filteredMovies.length === 0 ? (
+                    <div className="rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-6 py-14 text-center">
+                      <Film
+                        className="mx-auto h-8 w-8 text-[var(--pf-text-muted)]"
+                        aria-hidden="true"
                       />
-                    ))}
-                  </div>
-                )}
-              </section>
+                      <h3 className="mt-3 text-base font-semibold text-[var(--pf-text-ink)]">
+                        No matching Tagalog movies
+                      </h3>
+                      <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--pf-text-muted)]">
+                        Try another search term, reset your filters, or add a title
+                        link directly.
+                      </p>
+                      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                        <button
+                          type="button"
+                          onClick={resetFilters}
+                          className="min-h-[44px] rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-4 py-2 text-sm font-medium text-[var(--pf-text-ink)] hover:bg-[var(--pf-surface-subtle)]"
+                        >
+                          Reset Filters
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleTabChange('submit')}
+                          className="min-h-[44px] rounded-xl bg-[var(--pf-accent)] px-4 py-2 text-sm font-medium text-[var(--pf-accent-contrast)] hover:bg-[var(--pf-accent-hover)]"
+                        >
+                          Add Title
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                      {filteredMovies.map((movie) => (
+                        <MovieCard
+                          key={movie.id}
+                          movie={movie}
+                          isSaved={watchlistSet.has(movie.id)}
+                          isPreview={true}
+                          onPlay={handleInspectMovie}
+                          onToggleSave={handleToggleSave}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
             </div>
           )}
         </main>
@@ -1708,8 +2207,8 @@ export function App() {
           aria-label="Mobile navigation"
           className="pf-bottom-nav-landscape fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--pf-border)] bg-[var(--pf-surface)]/95 backdrop-blur-md pb-safe md:hidden"
         >
-          <div className="pf-bottom-nav-inner px-safe grid grid-cols-5 items-center">
-            {NAV_ITEMS.map(({ id, mobileLabel, Icon }) => {
+          <div className="pf-bottom-nav-inner px-safe grid grid-cols-4 items-center">
+            {MOBILE_NAV_ITEMS.map(({ id, mobileLabel, Icon }) => {
               const active = activeTab === id && !selectedMovie;
               return (
                 <button
@@ -1741,6 +2240,7 @@ export function App() {
         <MovieDetailsSheet
           movie={detailsMovie}
           isSaved={watchlistSet.has(detailsMovie.id)}
+          similarMovies={detailsSimilarMovies}
           progressPercent={(() => {
             const saved = playbackProgress[detailsMovie.id];
             return saved && saved.durationSeconds > 0 && saved.currentSeconds >= 30
@@ -1756,10 +2256,13 @@ export function App() {
           onPlay={handlePlayMovie}
           onToggleSave={handleToggleSave}
           onSelectActor={handleFilterByActor}
+          onSelectMovie={handleInspectMovie}
+          onShare={(movie) => void handleShareMovie(movie)}
           onClose={() => setDetailsMovieId(null)}
         />
       )}
 
+      <ActionToast toast={toast} onDismiss={() => setToast(null)} />
       <OfflineIndicator />
     </div>
   );

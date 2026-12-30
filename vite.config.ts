@@ -57,7 +57,7 @@ export default defineConfig({
               cacheName: 'movies-catalog-cache',
               networkTimeoutSeconds: 4,
               expiration: {
-                maxEntries: 2,
+                maxEntries: 4,
                 maxAgeSeconds: 60 * 60 * 24 * 7,
               },
               cacheableResponse: {

@@ -1,4 +1,4 @@
-import { Monitor, Moon, PlusSquare, Sun, Trash2 } from 'lucide-react';
+import { Clock, Monitor, Moon, PlusSquare, Sun, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { CatalogMeta } from '../services/catalogSync';
 import type { ThemePreference } from '../types/movie';
@@ -23,6 +23,7 @@ interface SettingsViewProps {
   onSignOut: () => void;
   onSyncNow: () => void;
   onGoToSubmit: () => void;
+  onGoToHistory?: () => void;
   onClearWatchlist: () => void;
   onClearHistory: () => void;
 }
@@ -51,6 +52,7 @@ export function SettingsView({
   onSignOut,
   onSyncNow,
   onGoToSubmit,
+  onGoToHistory,
   onClearWatchlist,
   onClearHistory,
 }: SettingsViewProps) {
@@ -179,12 +181,22 @@ export function SettingsView({
       </div>
 
       {/* Saved Data */}
-      {(watchlistCount > 0 || historyCount > 0) && (
+      {(onGoToHistory || watchlistCount > 0 || historyCount > 0) && (
         <div className="space-y-2.5">
           <h2 className="text-xs font-semibold tracking-wide text-[var(--pf-text-muted)] uppercase">
-            Saved Data
+            Library & Saved Data
           </h2>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-5">
+            {onGoToHistory && (
+              <button
+                type="button"
+                onClick={onGoToHistory}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-4 py-2 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+              >
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Watch History ({historyCount})</span>
+              </button>
+            )}
             {watchlistCount > 0 && (
               <button
                 type="button"

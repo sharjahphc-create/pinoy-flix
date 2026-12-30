@@ -13,6 +13,7 @@ interface PosterShelfProps {
   onSeeAll?: () => void;
   seeAllLabel?: string;
   showStudioLabel?: boolean;
+  isPreview?: boolean;
 }
 
 export function PosterShelf({
@@ -25,6 +26,7 @@ export function PosterShelf({
   onSeeAll,
   seeAllLabel = 'See all',
   showStudioLabel = false,
+  isPreview = true,
 }: PosterShelfProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
@@ -99,6 +101,7 @@ export function PosterShelf({
               movie={movie}
               isSaved={watchlistSet.has(movie.id)}
               subtitle={showStudioLabel ? movie.channelName : undefined}
+              isPreview={isPreview}
               onPlay={onPlay}
               onToggleSave={onToggleSave}
             />

@@ -8,6 +8,7 @@ interface MovieCardProps {
   isSaved: boolean;
   progressPercent?: number;
   subtitle?: string;
+  isPreview?: boolean;
   onPlay: (movie: TagalogMovie) => void;
   onToggleSave: (movieId: string) => void;
 }
@@ -17,6 +18,7 @@ export function MovieCard({
   isSaved,
   progressPercent = 0,
   subtitle,
+  isPreview = false,
   onPlay,
   onToggleSave,
 }: MovieCardProps) {
@@ -27,20 +29,28 @@ export function MovieCard({
           type="button"
           onClick={() => onPlay(movie)}
           className="block h-full w-full text-left transition-transform duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)]"
-          aria-label={`Watch ${movie.title}`}
+          aria-label={
+            isPreview
+              ? `View details for ${movie.title}`
+              : `Watch ${movie.title}`
+          }
         >
           <MovieArtwork
             youtubeId={movie.youtubeId}
             posterUrl={movie.posterUrl ?? movie.backdropUrl}
             title={movie.title}
+            year={movie.year}
+            studio={movie.channelName}
             fallbackArt={movie.fallbackArt}
             className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
           />
-          <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]">
-              <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+          {!isPreview && (
+            <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]">
+                <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+              </span>
             </span>
-          </span>
+          )}
         </button>
 
         <button
@@ -92,8 +102,12 @@ export function MovieCard({
             subtitle
           ) : (
             <>
-              <span className="font-mono-tabular">{movie.year}</span>
-              <span aria-hidden="true"> · </span>
+              {movie.year > 0 && (
+                <>
+                  <span className="font-mono-tabular">{movie.year}</span>
+                  <span aria-hidden="true"> · </span>
+                </>
+              )}
               <span className="font-mono-tabular">
                 {formatRuntime(movie.runtimeMinutes)}
               </span>

@@ -9,14 +9,11 @@ import {
   Info,
   Maximize2,
   Minimize2,
-  Pause,
   Play,
   RotateCcw,
   ShieldCheck,
   SkipForward,
   Trash2,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import {
@@ -143,7 +140,6 @@ export function PlayerView({
   const [playerReady, setPlayerReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isEnded, setIsEnded] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
   const [durationSec, setDurationSec] = useState(
     Math.max(movie.runtimeMinutes * 60, 0),
@@ -151,6 +147,8 @@ export function PlayerView({
   const [dismissedUpNext, setDismissedUpNext] = useState(false);
   const [autoplayCancelled, setAutoplayCancelled] = useState(false);
   const [countdownSec, setCountdownSec] = useState(10);
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const hideControlsTimerRef = useRef<number | null>(null);
 
   const shellRef = useRef<HTMLDivElement | null>(null);
   const rawId = useId();
@@ -264,6 +262,28 @@ export function PlayerView({
     };
   }, [showDetails, onBack]);
 
+  const revealControls = useCallback(() => {
+    setControlsVisible(true);
+    if (hideControlsTimerRef.current !== null) {
+      window.clearTimeout(hideControlsTimerRef.current);
+      hideControlsTimerRef.current = null;
+    }
+    if (isPlaying && !showDetails && !isEnded) {
+      hideControlsTimerRef.current = window.setTimeout(() => {
+        setControlsVisible(false);
+      }, 3000);
+    }
+  }, [isPlaying, showDetails, isEnded]);
+
+  useEffect(() => {
+    revealControls();
+    return () => {
+      if (hideControlsTimerRef.current !== null) {
+        window.clearTimeout(hideControlsTimerRef.current);
+      }
+    };
+  }, [revealControls]);
+
   // Reset state when switching movies
   useEffect(() => {
     hasResumedRef.current = false;
@@ -271,13 +291,13 @@ export function PlayerView({
     setPlayerReady(false);
     setIsPlaying(false);
     setIsEnded(false);
-    setIsMuted(false);
     setCurrentTimeSec(savedProgressSeconds >= 30 ? savedProgressSeconds : 0);
     setDurationSec(Math.max(movie.runtimeMinutes * 60, 0));
     setDismissedUpNext(false);
     setAutoplayCancelled(false);
     setCountdownSec(10);
     setShowDetails(false);
+    setControlsVisible(true);
     // Reset only when switching movies
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [movie.id]);
@@ -345,10 +365,6 @@ export function PlayerView({
         const player = playerRef.current;
         if (!player) return;
         recordProgress(false);
-
-        if (typeof player.isMuted === 'function') {
-          setIsMuted(Boolean(player.isMuted()));
-        }
 
         if (!sbEnabledRef.current) return;
         const currentTime = player.getCurrentTime?.();
@@ -447,45 +463,6 @@ export function PlayerView({
     return () => window.clearTimeout(timer);
   }, [isEnded, autoplayCancelled, countdownSec, nextMovie]);
 
-  const handleTogglePlay = () => {
-    const player = playerRef.current;
-    if (!player) return;
-    if (isPlaying) {
-      player.pauseVideo?.();
-      setIsPlaying(false);
-    } else {
-      setIsEnded(false);
-      player.playVideo?.();
-      setIsPlaying(true);
-    }
-  };
-
-  const handleSeekRelative = (deltaSeconds: number) => {
-    const player = playerRef.current;
-    if (!player) return;
-    const base = player.getCurrentTime?.() ?? currentTimeSec;
-    const dur = player.getDuration?.() ?? durationSec;
-    const target = Math.max(
-      0,
-      dur > 0 ? Math.min(dur - 1, base + deltaSeconds) : base + deltaSeconds,
-    );
-    setIsEnded(false);
-    player.seekTo?.(target, true);
-    setCurrentTimeSec(target);
-  };
-
-  const handleToggleMute = () => {
-    const player = playerRef.current;
-    if (!player) return;
-    if (isMuted) {
-      player.unMute?.();
-      setIsMuted(false);
-    } else {
-      player.mute?.();
-      setIsMuted(true);
-    }
-  };
-
   const handleStartOver = () => {
     hasResumedRef.current = true;
     savedSecondsRef.current = 0;
@@ -507,20 +484,42 @@ export function PlayerView({
     );
   };
 
+  const showTopBar = controlsVisible || !isPlaying || showDetails || isEnded;
+
   return (
     <div
       ref={shellRef}
       role="region"
       aria-label={`Now watching ${movie.title}`}
+      onPointerMove={revealControls}
+      onTouchStart={revealControls}
       className="fixed inset-0 z-50 flex flex-col bg-black text-white"
     >
-      {/* Top Cinema Control Bar */}
-      <header className="pt-safe px-safe flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-neutral-950/95 py-2.5 sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
+      {/* Subtle tap target to reveal auto-hidden top bar on touch devices */}
+      {!showTopBar && (
+        <button
+          type="button"
+          onClick={revealControls}
+          aria-label="Show player controls"
+          className="pt-safe fixed top-0 left-1/2 z-40 flex h-8 -translate-x-1/2 items-center justify-center px-5"
+        >
+          <span className="h-1 w-12 rounded-full bg-white/40 transition-opacity hover:bg-white/70" />
+        </button>
+      )}
+
+      {/* Floating Auto-Hiding Top Cinema Bar (only non-YouTube controls) */}
+      <header
+        className={`pt-safe px-safe fixed top-0 right-0 left-0 z-30 flex items-center justify-between gap-2.5 bg-gradient-to-b from-black/90 via-black/60 to-transparent py-2.5 transition-all duration-200 sm:px-5 ${
+          showTopBar
+            ? 'translate-y-0 opacity-100'
+            : 'pointer-events-none -translate-y-2 opacity-0'
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={handleBackClick}
-            className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/15 active:scale-[0.97]"
+            className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl bg-black/55 px-3 py-1.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/80 active:scale-[0.97]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back</span>
@@ -530,10 +529,14 @@ export function PlayerView({
             <h1 className="font-display truncate text-sm font-semibold text-white sm:text-base">
               {movie.title}
             </h1>
-            <p className="hidden truncate text-[11px] text-neutral-400 sm:block">
+            <p className="hidden truncate text-[11px] text-neutral-300 sm:block">
               <span>{movie.channelName}</span>
-              <span aria-hidden="true"> · </span>
-              <span className="font-mono-tabular">{movie.year}</span>
+              {movie.year > 0 && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span className="font-mono-tabular">{movie.year}</span>
+                </>
+              )}
               <span aria-hidden="true"> · </span>
               <span>{movie.genre}</span>
             </p>
@@ -541,15 +544,41 @@ export function PlayerView({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {currentTimeSec >= 10 && (
+            <button
+              type="button"
+              onClick={handleStartOver}
+              aria-label="Start over"
+              title="Start over"
+              className="inline-flex h-[42px] items-center gap-1.5 rounded-xl bg-black/55 px-2.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/80 active:scale-[0.97] sm:px-3"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden md:inline">Start Over</span>
+            </button>
+          )}
+
+          {nextMovie && (
+            <button
+              type="button"
+              onClick={() => onSelectMovie(nextMovie)}
+              aria-label="Play next film"
+              title="Next film"
+              className="inline-flex h-[42px] items-center gap-1.5 rounded-xl bg-black/55 px-2.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/80 active:scale-[0.97] sm:px-3"
+            >
+              <span className="hidden md:inline">Next</span>
+              <SkipForward className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => onToggleSave(movie.id)}
             aria-label={isSaved ? 'Remove from watchlist' : 'Save to watchlist'}
             aria-pressed={isSaved}
-            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] ${
+            className={`inline-flex h-[42px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium backdrop-blur-sm transition-colors active:scale-[0.97] sm:px-3 ${
               isSaved
-                ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
-                : 'border-white/15 bg-white/5 text-white hover:bg-white/15'
+                ? 'bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
+                : 'bg-black/55 text-white hover:bg-black/80'
             }`}
           >
             {isSaved ? (
@@ -557,7 +586,7 @@ export function PlayerView({
             ) : (
               <Bookmark className="h-4 w-4" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">{isSaved ? 'Saved' : 'Save'}</span>
+            <span className="hidden lg:inline">{isSaved ? 'Saved' : 'Save'}</span>
           </button>
 
           <button
@@ -565,14 +594,14 @@ export function PlayerView({
             onClick={() => setShowDetails((prev) => !prev)}
             aria-pressed={showDetails}
             aria-label="Toggle movie details"
-            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.97] ${
+            className={`inline-flex h-[42px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium backdrop-blur-sm transition-colors active:scale-[0.97] sm:px-3 ${
               showDetails
-                ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
-                : 'border-white/15 bg-white/5 text-white hover:bg-white/15'
+                ? 'bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
+                : 'bg-black/55 text-white hover:bg-black/80'
             }`}
           >
             <Info className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Details</span>
+            <span className="hidden lg:inline">Details</span>
           </button>
 
           {movie.isUserAdded && onDeleteCustom && (
@@ -580,7 +609,7 @@ export function PlayerView({
               type="button"
               onClick={() => onDeleteCustom(movie.id)}
               aria-label="Remove custom movie"
-              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-white/15 bg-white/5 text-red-400 transition-colors hover:bg-white/15"
+              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-black/55 text-red-400 backdrop-blur-sm transition-colors hover:bg-black/80"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -592,7 +621,7 @@ export function PlayerView({
             aria-label={
               isNativeFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
             }
-            className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white transition-colors hover:bg-white/15 active:scale-[0.97]"
+            className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/80 active:scale-[0.97]"
           >
             {isNativeFullscreen ? (
               <Minimize2 className="h-4 w-4" aria-hidden="true" />
@@ -635,8 +664,12 @@ export function PlayerView({
               </p>
               <p className="mt-2 text-xs text-neutral-300">
                 <span>{movie.genre}</span>
-                <span aria-hidden="true"> · </span>
-                <span className="font-mono-tabular">{movie.year}</span>
+                {movie.year > 0 && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span className="font-mono-tabular">{movie.year}</span>
+                  </>
+                )}
                 <span aria-hidden="true"> · </span>
                 <span className="font-mono-tabular">
                   {formatRuntime(movie.runtimeMinutes)}
@@ -756,8 +789,12 @@ export function PlayerView({
                     </h2>
                     <p className="mt-1 text-xs text-neutral-400">
                       <span>{nextMovie.genre}</span>
-                      <span aria-hidden="true"> · </span>
-                      <span className="font-mono-tabular">{nextMovie.year}</span>
+                      {nextMovie.year > 0 && (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <span className="font-mono-tabular">{nextMovie.year}</span>
+                        </>
+                      )}
                       <span aria-hidden="true"> · </span>
                       <span className="font-mono-tabular">
                         {formatRuntime(nextMovie.runtimeMinutes)}
@@ -828,7 +865,8 @@ export function PlayerView({
                           {item.title}
                         </p>
                         <p className="truncate font-mono-tabular text-[11px] text-neutral-400">
-                          {item.year} · {item.genre}
+                          {item.year > 0 ? `${item.year} · ` : ''}
+                          {item.genre}
                         </p>
                       </button>
                     ))}
@@ -854,8 +892,12 @@ export function PlayerView({
                 <div className="min-w-0">
                   <p className="text-xs text-[var(--pf-text-muted)]">
                     <span>{movie.genre}</span>
-                    <span aria-hidden="true"> · </span>
-                    <span className="font-mono-tabular">{movie.year}</span>
+                    {movie.year > 0 && (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        <span className="font-mono-tabular">{movie.year}</span>
+                      </>
+                    )}
                     <span aria-hidden="true"> · </span>
                     <span className="font-mono-tabular">
                       {formatRuntime(movie.runtimeMinutes)}
@@ -1026,7 +1068,9 @@ export function PlayerView({
                               {item.title}
                             </p>
                             <p className="truncate text-xs text-[var(--pf-text-muted)]">
-                              {item.genre} · {item.year} · {item.channelName}
+                              {item.genre}
+                              {item.year > 0 ? ` · ${item.year}` : ''} ·{' '}
+                              {item.channelName}
                             </p>
                           </div>
                         </button>
@@ -1039,90 +1083,6 @@ export function PlayerView({
           </div>
         )}
       </div>
-
-      {/* Bottom Compact Playback Control Bar */}
-      <footer
-        aria-label="Playback controls"
-        className="pb-safe px-safe flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-neutral-950/95 py-2 sm:px-5"
-      >
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={handleTogglePlay}
-            aria-label={isPlaying ? 'Pause' : 'Play'}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--pf-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)]"
-          >
-            {isPlaying ? (
-              <Pause className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">
-              {isPlaying ? 'Pause' : 'Play'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleSeekRelative(-10)}
-            aria-label="Back 10 seconds"
-            className="inline-flex min-h-[40px] items-center rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono-tabular text-xs font-medium text-white hover:bg-white/15"
-          >
-            −10s
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleSeekRelative(10)}
-            aria-label="Forward 10 seconds"
-            className="inline-flex min-h-[40px] items-center rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono-tabular text-xs font-medium text-white hover:bg-white/15"
-          >
-            +10s
-          </button>
-
-          <button
-            type="button"
-            onClick={handleToggleMute}
-            aria-label={isMuted ? 'Unmute' : 'Mute'}
-            className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white hover:bg-white/15"
-          >
-            {isMuted ? (
-              <VolumeX className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Volume2 className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-
-          <span className="ml-1 font-mono-tabular text-xs text-neutral-300">
-            {formatTimestamp(currentTimeSec)}
-            {durationSec > 0 ? ` / ${formatTimestamp(durationSec)}` : ''}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {currentTimeSec >= 10 && (
-            <button
-              type="button"
-              onClick={handleStartOver}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Start Over</span>
-            </button>
-          )}
-
-          {nextMovie && (
-            <button
-              type="button"
-              onClick={() => onSelectMovie(nextMovie)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
-            >
-              <span>Next Film</span>
-              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </footer>
     </div>
   );
 }

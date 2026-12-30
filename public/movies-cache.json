@@ -1,9 +1,250 @@
 {
-  "updatedAt": "2026-12-30T12:23:45+00:00",
+  "updatedAt": "2026-12-30T14:17:10+00:00",
   "minRuntimeMinutes": 61,
   "matchThreshold": 0.7,
-  "count": 61,
+  "count": 163,
   "movies": [
+    {
+      "id": "yt-JKPLnZGniC8",
+      "youtubeId": "JKPLnZGniC8",
+      "title": "Walang Kapalit (Irreplaceable)",
+      "year": 2026,
+      "runtimeMinutes": 107,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-0WMfm-GBTa0",
+      "youtubeId": "0WMfm-GBTa0",
+      "title": "Tapusin Natin ang Laban",
+      "year": 2026,
+      "runtimeMinutes": 84,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true
+    },
+    {
+      "id": "yt-gt83de6Qkho",
+      "youtubeId": "gt83de6Qkho",
+      "title": "Sumuko Ka Ronquillo",
+      "year": 2026,
+      "runtimeMinutes": 107,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-OwWzAC6em9g",
+      "youtubeId": "OwWzAC6em9g",
+      "title": "Sgt. Marcelino Pantaleon",
+      "year": 2026,
+      "runtimeMinutes": 83,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true
+    },
+    {
+      "id": "yt-AhAxE6usNKg",
+      "youtubeId": "AhAxE6usNKg",
+      "title": "Santhanam",
+      "year": 2026,
+      "runtimeMinutes": 120,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "Telugu Classic Cinema",
+      "channelUrl": "https://www.youtube.com/@Telugu-ClassicMovies",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-PKlnEmSgNCs",
+      "youtubeId": "PKlnEmSgNCs",
+      "title": "Sa Bingit ng Kamatayan",
+      "year": 2026,
+      "runtimeMinutes": 116,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "SOLAR WATCH NOW",
+      "channelUrl": "https://www.youtube.com/@Solar_Watch_Now",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true
+    },
+    {
+      "id": "yt-1Imkw_PPKH8",
+      "youtubeId": "1Imkw_PPKH8",
+      "title": "Roldolfo Valentin",
+      "year": 2026,
+      "runtimeMinutes": 105,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-d5CbSRQ0tgE",
+      "youtubeId": "d5CbSRQ0tgE",
+      "title": "Robin Padilla & Andrew E (English Subs)",
+      "year": 2026,
+      "runtimeMinutes": 117,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-WJ-y4enj2oI",
+      "youtubeId": "WJ-y4enj2oI",
+      "title": "Pinoy",
+      "year": 2026,
+      "runtimeMinutes": 116,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "All Trending Buckkett",
+      "channelUrl": "https://www.youtube.com/@alltrendingbuckkett7704",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-u4RXUo-0ax8",
+      "youtubeId": "u4RXUo-0ax8",
+      "title": "Patintero",
+      "year": 2026,
+      "runtimeMinutes": 94,
+      "genre": "Drama",
+      "director": "Adrian Borja",
+      "cast": [
+        "Carrine Bautista"
+      ],
+      "channelName": "TBA Studios",
+      "channelUrl": "https://www.youtube.com/@TBAStudios",
+      "synopsis": "A documentary on women who have chosen prostitution as their livelihood, tracing their  experiences, the factors that led them there, and its effects on their lives.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/wT1ftokmbBSwGKs6pxTEtqYrcDE.jpg"
+    },
+    {
+      "id": "yt-zDxtvcnw30Y",
+      "youtubeId": "zDxtvcnw30Y",
+      "title": "Mahajananiki Maradalu Pilla Telugu",
+      "year": 2026,
+      "runtimeMinutes": 123,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "TeluguOne",
+      "channelUrl": "https://www.youtube.com/@teluguone",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-a6cPggVkAZ0",
+      "youtubeId": "a6cPggVkAZ0",
+      "title": "Magdasal Ka na Gonzalvo",
+      "year": 2026,
+      "runtimeMinutes": 79,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true
+    },
+    {
+      "id": "yt-A71mgFn6924",
+      "youtubeId": "A71mgFn6924",
+      "title": "MY REBOUND GIRL: Alex Gonzaga and Joseph Marco",
+      "year": 2026,
+      "runtimeMinutes": 110,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "Regal Entertainment, Inc.",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-iFpPN1-xxQk",
+      "youtubeId": "iFpPN1-xxQk",
+      "title": "Isang Pag-ibig na Susubukin ng Tukso at mga Lihim!",
+      "year": 2026,
+      "runtimeMinutes": 102,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-tyvSaJBcPj8",
+      "youtubeId": "tyvSaJBcPj8",
+      "title": "Isang Lalaking Simple ang Buhay Pero Punong-Puno ng Kalokohan!",
+      "year": 2026,
+      "runtimeMinutes": 104,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
     {
       "id": "yt-1zRUkeB2Ll8",
       "youtubeId": "1zRUkeB2Ll8",
@@ -21,6 +262,22 @@
       "restored": false
     },
     {
+      "id": "yt-ej2X2Q_LTEk",
+      "youtubeId": "ej2X2Q_LTEk",
+      "title": "Halang ang Bituka",
+      "year": 2026,
+      "runtimeMinutes": 94,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true
+    },
+    {
       "id": "yt-ZI-1tr02gNI",
       "youtubeId": "ZI-1tr02gNI",
       "title": "Enteng Manok",
@@ -35,6 +292,149 @@
       "channelUrl": "https://www.youtube.com/@octoartsfilms",
       "synopsis": "Full-length Tagalog movie hosted on YouTube.",
       "restored": true
+    },
+    {
+      "id": "yt-_WAjUaTtlG4",
+      "youtubeId": "_WAjUaTtlG4",
+      "title": "Cinesilip",
+      "year": 2026,
+      "runtimeMinutes": 81,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-nubjxw9Nqv4",
+      "youtubeId": "nubjxw9Nqv4",
+      "title": "Cinesilip",
+      "year": 2026,
+      "runtimeMinutes": 86,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-5wI-B9WeAMU",
+      "youtubeId": "5wI-B9WeAMU",
+      "title": "Bhojpuri Hindi Dubbed Movie - Aamrapali dubey - Vidhya",
+      "year": 2026,
+      "runtimeMinutes": 148,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "B4U Filmy",
+      "channelUrl": "https://www.youtube.com/@b4ufilmy",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-UzvAKY6Xbno",
+      "youtubeId": "UzvAKY6Xbno",
+      "title": "Bar Boys - Carlo Aquino, Rocco Nacino, Enzo Pineda Kean Cipriano",
+      "year": 2026,
+      "runtimeMinutes": 116,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "Kip Oebanda",
+      "channelUrl": "https://www.youtube.com/@leadharb",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-qiRllTy1j_A",
+      "youtubeId": "qiRllTy1j_A",
+      "title": "Bar Boys - Carlo Aquino, Rocco Nacino, Enzo Pineda Kean Cipriano",
+      "year": 2026,
+      "runtimeMinutes": 116,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "Bar Boys",
+      "channelUrl": "https://www.youtube.com/@Bar_Boys",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-93NK3BmQWZY",
+      "youtubeId": "93NK3BmQWZY",
+      "title": "A Nice Indian Boy",
+      "year": 2025,
+      "runtimeMinutes": 96,
+      "genre": "Romance",
+      "director": "Roshan Sethi",
+      "cast": [
+        "Karan Soni",
+        "Jonathan Groff",
+        "Sunita Mani",
+        "Zarna Garg",
+        "Harish Patel"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "When Naveen brings his fiancé Jay home to meet his traditional Indian family, they must contend with accepting his white-orphan-artist boyfriend and helping them plan the Indian wedding of their dreams.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/riLVTzlpOAYhMF9nOMANL6BiEN8.jpg"
+    },
+    {
+      "id": "yt-EQv8GiHTnyA",
+      "youtubeId": "EQv8GiHTnyA",
+      "title": "Sunny",
+      "year": 2024,
+      "runtimeMinutes": 121,
+      "genre": "Comedy",
+      "director": "Jalz Zarate",
+      "cast": [
+        "Vina Morales",
+        "Heaven Peralejo",
+        "Angelu de Leon",
+        "Bea Binene",
+        "Ana Roces"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "A Philippine adaptation of the 2011 hit Korean movie, Sunny is the story of a middle-aged woman who dreams to fulfill her dying wish to reunite with high school friends.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/yZzbpirkIPkSqCyP3GEI0LgjWrA.jpg"
+    },
+    {
+      "id": "yt-F3yf-Fs-vyk",
+      "youtubeId": "F3yf-Fs-vyk",
+      "title": "Itutumba Ka ng Tatay Ko",
+      "year": 2024,
+      "runtimeMinutes": 120,
+      "genre": "Action",
+      "director": "Janno Gibbs",
+      "cast": [
+        "Janno Gibbs",
+        "Xia Vigor",
+        "Louise delos Reyes",
+        "Anjo Yllana",
+        "Robb Guinto"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Teteng, a single father and assistant to a film director, faces his last days due to a brain tumor. Despite his fear of confrontation, he becomes determined to protect his tomboyish daughter Tintin from bullies. Teteng, romantically interested in Tintin's teacher, discovers his illness and gets involved in a bar fight, leading to Tintin's kidnapping by a crime boss. With nothing to lose, Teteng fights relentlessly, showcasing his strength and love for his daughter until his final moments.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/wehnZqeBMMuk5bWQjxmbbvq0xjT.jpg"
     },
     {
       "id": "yt-9JE6RHw7DxE",
@@ -62,7 +462,7 @@
       "youtubeId": "raCZaSwosGw",
       "title": "Mommy Issues",
       "year": 2021,
-      "runtimeMinutes": 89,
+      "runtimeMinutes": 90,
       "genre": "Comedy",
       "director": "Jose Javier Reyes",
       "cast": [
@@ -79,11 +479,30 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/5W5Gg3TXvereMAzOLNx2RWIybzU.jpg"
     },
     {
+      "id": "yt-GYIn_zqSUn4",
+      "youtubeId": "GYIn_zqSUn4",
+      "title": "In English, please!",
+      "year": 2021,
+      "runtimeMinutes": 99,
+      "genre": "Action",
+      "director": "Carolina Hernández",
+      "cast": [
+        "Ester Sánchez",
+        "Rodrigo Martínez Frau",
+        "Agustín Bellusci"
+      ],
+      "channelName": "MovieSphere - Action Full Movies",
+      "channelUrl": "https://www.youtube.com/@MovieSphere-Action",
+      "synopsis": "Ester is a retiree who wants to learn English. Rodrigo, her young teacher, will teach her the language, but he will also serve as a translator during her online dates with an Australian retiree who is very enthusiastic about her. A miniature comedy about the essential mistake that governs us.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/1TnYGjEfJlbwLqvEKg6KISr8xV.jpg"
+    },
+    {
       "id": "yt-RoTOP6dM9Jc",
       "youtubeId": "RoTOP6dM9Jc",
       "title": "Here and There",
       "year": 2021,
-      "runtimeMinutes": 98,
+      "runtimeMinutes": 99,
       "genre": "Romance",
       "director": "JP Habac",
       "cast": [
@@ -121,6 +540,27 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/jxGI5inMy2szOQ9jngyX6910DZR.jpg"
     },
     {
+      "id": "yt-j9YK6HVRbG4",
+      "youtubeId": "j9YK6HVRbG4",
+      "title": "Pakboys: Takusa",
+      "year": 2020,
+      "runtimeMinutes": 123,
+      "genre": "Comedy",
+      "director": "Al Tantay",
+      "cast": [
+        "Andrew E.",
+        "Dennis Padilla",
+        "Janno Gibbs",
+        "Jerald Napoles",
+        "Ana Roces"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Four married men living in a condominium often go out with women who are not their wives. Their wives try to catch them red-handed but often rather fail as they think of ingenious ways to hide their cheating.  In the end all took a toll to them as their lives were put in danger that they needed their wives to save them.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/p617za2QeMHdeP3zNZwrihN8E2P.jpg"
+    },
+    {
       "id": "yt-O0XWfShrtpM",
       "youtubeId": "O0XWfShrtpM",
       "title": "Malaya",
@@ -143,7 +583,7 @@
       "youtubeId": "vbT_JnujUt0",
       "title": "Four Sisters Before the Wedding",
       "year": 2020,
-      "runtimeMinutes": 117,
+      "runtimeMinutes": 114,
       "genre": "Comedy",
       "director": "Mae Cruz-Alviar",
       "cast": [
@@ -222,11 +662,53 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/nlRvgeEvrD4SdLeAkC3x6Z3A1Xl.jpg"
     },
     {
+      "id": "yt-GL2b0TbVI0I",
+      "youtubeId": "GL2b0TbVI0I",
+      "title": "Unforgettable",
+      "year": 2019,
+      "runtimeMinutes": 100,
+      "genre": "Drama",
+      "director": "Jun Robles Lana",
+      "cast": [
+        "Sarah Geronimo",
+        "Gina Pareño",
+        "Ara Mina",
+        "Kim Molina",
+        "Meg Imperial"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "It's the story of a woman and her dog on a journey to Baguio to somewhat cure her ailing mother who was once saved by her dog. Somewhere along the journey, she will discover a different kind of love.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/2NL4NAGbHOxvmfk4b34JOZ1coKO.jpg"
+    },
+    {
+      "id": "yt-kGEk5J0dXhM",
+      "youtubeId": "kGEk5J0dXhM",
+      "title": "The Mall, The Merrier",
+      "year": 2019,
+      "runtimeMinutes": 123,
+      "genre": "Comedy",
+      "director": "Barry Gonzalez",
+      "cast": [
+        "Vice Ganda",
+        "Anne Curtis",
+        "Dimples Romana",
+        "Tony Labrusca",
+        "Elisse Joson"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "After the death of their parents, two estranged sisters must come together to save their family mall from ending up on evil hands.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/dTQnNaNUJYPLwBG6x441KVtBzJE.jpg"
+    },
+    {
       "id": "yt-5iCEHzZDnrI",
       "youtubeId": "5iCEHzZDnrI",
       "title": "The Heiress",
       "year": 2019,
-      "runtimeMinutes": 106,
+      "runtimeMinutes": 107,
       "genre": "Horror",
       "director": "Frasco Mortiz",
       "cast": [
@@ -264,6 +746,27 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/pZtwqeas1d1rchtVgR8RDuJr0b3.jpg"
     },
     {
+      "id": "yt-leREl6v46eI",
+      "youtubeId": "leREl6v46eI",
+      "title": "Papa Pogi",
+      "year": 2019,
+      "runtimeMinutes": 100,
+      "genre": "Comedy",
+      "director": "Alex Calleja",
+      "cast": [
+        "Teddy Corpuz",
+        "Myrtle Sarrosa",
+        "Donna Cariaga",
+        "Joey Marquez",
+        "Lassy Marquez"
+      ],
+      "channelName": "Regal Entertainment, Inc.",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "The story of Romeo, a wealthy and confident not-so-good-looking guy, who is looking for the woman he will spend the rest of his life with.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/wfWt0UXxUTkS8YILTWBaP7vF9O6.jpg"
+    },
+    {
       "id": "yt-IuF3ZhUZBh8",
       "youtubeId": "IuF3ZhUZBh8",
       "title": "Miracle In Cell No. 7",
@@ -281,6 +784,27 @@
       "synopsis": "Miracle in Cell No. 7 is a 2019 Philippine drama film directed by Nuel Crisostomo Naval from a screenplay written by Mel Mendoza-del Rosario, based on the 2013 South Korean film of the same name directed by Lee Hwan-kyung. Starring Aga Muhlach, Xia Vigor and Bela Padilla, the story follows Lito, a mentally challenged man who was wrongfully accused of killing the daughter of Sec",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w780/xb9I042F9WdwGUtbShR6HU0e2yT.jpg"
+    },
+    {
+      "id": "yt-nfV22kNfRoc",
+      "youtubeId": "nfV22kNfRoc",
+      "title": "Elise",
+      "year": 2019,
+      "runtimeMinutes": 112,
+      "genre": "Romance",
+      "director": "Joel Ferrer",
+      "cast": [
+        "Enchong Dee",
+        "Janine Gutierrez",
+        "Victor Anastacio",
+        "Laura Lehmann",
+        "Miel Espinoza"
+      ],
+      "channelName": "Regal Entertainment, Inc.",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "As their paths cross again several years later, Bert has a hard time acknowledging that he is still in love with Elise.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/aYSQcGhpVdyUJ8npDvq3mX51jMs.jpg"
     },
     {
       "id": "yt-AMlSIWp246A",
@@ -302,6 +826,27 @@
       "synopsis": "A guy is given a chance to mend the breakup with his girlfriend by going back in time through the help of a magic whiskey, called “wishkey.”",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w780/roAiMoqmQDlR5LN6cN9QwGZEXjD.jpg"
+    },
+    {
+      "id": "yt-xM4MpKKfSjs",
+      "youtubeId": "xM4MpKKfSjs",
+      "title": "Recipe For Love",
+      "year": 2018,
+      "runtimeMinutes": 97,
+      "genre": "Romance",
+      "director": "Jose Javier Reyes",
+      "cast": [
+        "Christian Bables",
+        "Coraleen Waddell",
+        "Agot Isidro",
+        "Bing Loyzaga",
+        "Ogie Diaz"
+      ],
+      "channelName": "Regal Entertainment, Inc.",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "It tells the story of Calix, the chef of an upscale Filipino restaurant, who crosses path with Val, a food blogger and aspiring magazine editor.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/2GUsBxXm3JubtUaYzdItVBuKRsv.jpg"
     },
     {
       "id": "yt-LWuOXBi1iIk",
@@ -342,6 +887,27 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/mgtGgxKMsttG83PjrCGF342vqsO.jpg"
     },
     {
+      "id": "yt-YJv_amDPT30",
+      "youtubeId": "YJv_amDPT30",
+      "title": "My 2 Mommies",
+      "year": 2018,
+      "runtimeMinutes": 102,
+      "genre": "Comedy",
+      "director": "Eric Quizon",
+      "cast": [
+        "Paolo Ballesteros",
+        "Solenn Heussaff",
+        "Maricel Soriano",
+        "Marcus Cabais",
+        "Joem Bascon"
+      ],
+      "channelName": "Regal Entertainment, Inc.",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "An accidental affair leads to an extraordinary story of a unique family set up where the two characters play mother to the same child.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/tfyp1d82exomLoJnUtMJlyAj9Ln.jpg"
+    },
+    {
       "id": "yt-Mes4k3QQtCo",
       "youtubeId": "Mes4k3QQtCo",
       "title": "Miss Granny",
@@ -360,6 +926,48 @@
       "synopsis": "Miss Granny is a 2018 Filipino musical comedy-drama film based on the South Korean film of the same name directed by Hwang Dong-hyuk. Directed by Joyce E. Bernal, it stars Sarah Geronimo, James Reid, Xian Lim, and Nova Villa. It was released by Viva Films on August 22, 2018, and was nominated for three FAMAS Awards including \"Best Actress\" for Sarah Geronimo and \"Best Original",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w780/gf0TMCxWPLmjAgJ2jwAI1WHzJBc.jpg"
+    },
+    {
+      "id": "yt-6eWnfJ1HxwY",
+      "youtubeId": "6eWnfJ1HxwY",
+      "title": "Fantastica",
+      "year": 2018,
+      "runtimeMinutes": 114,
+      "genre": "Comedy",
+      "director": "Barry Gonzalez",
+      "cast": [
+        "Vice Ganda",
+        "Richard Gutierrez",
+        "Dingdong Dantes",
+        "Bela Padilla",
+        "Maymay Entrata"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Belat, her mother Fec and adopted siblings Daks, Pepe and Junjun face the possibility of being evicted from their land as they struggle to save their carnival. Hoping to prevent the carnival from closing, they turn to Prince, a man from Belat`s past, for help. He promises to give them a hand if they first help him look for the lost princesses Rapunselya, Maulan and Ariella so they can save the magical land, Fantastica.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/4USBYaYjPFhncxhIPZKpkkqbVBf.jpg"
+    },
+    {
+      "id": "yt-C8qoUHFXxC4",
+      "youtubeId": "C8qoUHFXxC4",
+      "title": "This Time I’ll Be Sweeter",
+      "year": 2017,
+      "runtimeMinutes": 104,
+      "genre": "Comedy",
+      "director": "Joel Lamangan",
+      "cast": [
+        "Barbie Forteza",
+        "Ken Chan",
+        "Akihiro Sato",
+        "Ara Mina",
+        "Neil Ryan Sese"
+      ],
+      "channelName": "Regal Entertainment, Inc.",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "Erika and Tristan fell in love in their younger years. When they meet again, will Erika be willing to risk her heart again?",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/dWcnDmvriMsRzvbLoPwaRnjV7U6.jpg"
     },
     {
       "id": "yt-oqNqZJS--Bw",
@@ -383,11 +991,95 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/wLOvVI3v1ZCGPOoyiczigLFIlC2.jpg"
     },
     {
+      "id": "yt-g1jbAxYLh-A",
+      "youtubeId": "g1jbAxYLh-A",
+      "title": "Siargao",
+      "year": 2017,
+      "runtimeMinutes": 110,
+      "genre": "Drama",
+      "director": "Paul Soriano",
+      "cast": [
+        "Jericho Rosales",
+        "Erich Gonzales",
+        "Jasmine Curtis-Smith",
+        "Luke Landrigan",
+        "Suzette Ranillo"
+      ],
+      "channelName": "Cinema One",
+      "channelUrl": "https://www.youtube.com/@CinemaOnePH",
+      "synopsis": "Fresh from a breakup caused by her fear of settling down, video blogger Laura embarks on a solo trip to Siargao hoping to move on and find a new adventure. Here she meets rock singer Diego who is caught between uncertainties of the future and baggages of the past. This fateful encounter stirs up what local entrepreneur Abi thought were long lost feelings for a long lost love, i.e. Diego.  In this unlikely triangle, is there room for second chances? Or should they move on to something(one) new?",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/4CdBcfQQvl8vecWycIvRKxEFE94.jpg"
+    },
+    {
+      "id": "yt-XoRuBcHbbQs",
+      "youtubeId": "XoRuBcHbbQs",
+      "title": "Neomanila",
+      "year": 2017,
+      "runtimeMinutes": 101,
+      "genre": "Horror",
+      "director": "Mikhail Red",
+      "cast": [
+        "Eula Valdez",
+        "Timothy Castillo",
+        "Rocky Salumbides",
+        "Jess Mendoza",
+        "Ross Pesigan"
+      ],
+      "channelName": "TBA Studios",
+      "channelUrl": "https://www.youtube.com/@TBAStudios",
+      "synopsis": "Toto, a teenage orphan, is recruited by a notorious death squad. Irma, the groups leader, soon becomes a maternal figure to the young boy. As the two form a familial bond, their loyalties will be put to the test when one of their targets turns out to be a familiar face.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/45mxzLq5KzcQlrzXxIa4jgJ5x3M.jpg"
+    },
+    {
+      "id": "yt-a0r-4BS6UpI",
+      "youtubeId": "a0r-4BS6UpI",
+      "title": "Luck at First $ight",
+      "year": 2017,
+      "runtimeMinutes": 95,
+      "genre": "Comedy",
+      "director": "Dan Villegas",
+      "cast": [
+        "Jericho Rosales",
+        "Bela Padilla",
+        "Jeric Raval",
+        "Dennis Padilla",
+        "Cholo Barretto"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Joma believes that a \"life charm\" would help him win money for his debts. He then accidentally meets Diane who gives him luck after they’ve been close to each other. Everything goes well for both of them until they discover their luck will disappear if one of them falls for the other.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/pNl2B5oGqXkICIFQxbjs6ZMwK7u.jpg"
+    },
+    {
+      "id": "yt-ETENFLosccY",
+      "youtubeId": "ETENFLosccY",
+      "title": "Loving in Tandem",
+      "year": 2017,
+      "runtimeMinutes": 108,
+      "genre": "Comedy",
+      "director": "Giselle Andres",
+      "cast": [
+        "Maymay Entrata",
+        "Edward Barber",
+        "Kisses Delavin",
+        "Marco Gallo",
+        "Carmi Martin"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Shine is a jolly and happy-go-lucky girl who will do anything for her family. But when it comes to love. she hopelessly finds one, and wishes to meet her one true love. Until one day when she was praying to meet the love of her life, she unexpectedly meets Luke, a rebellious and grumpy Filipino-American boy who was sent to the Philippines by his parents from the United States.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/p6yFJrRmMq9W89e4zaGD5jDCh0A.jpg"
+    },
+    {
       "id": "yt-SiZ1hDkjrno",
       "youtubeId": "SiZ1hDkjrno",
       "title": "I'm Drunk, I Love You",
       "year": 2017,
-      "runtimeMinutes": 109,
+      "runtimeMinutes": 111,
       "genre": "Romance",
       "director": "JP Habac",
       "cast": [
@@ -424,6 +1116,90 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/6Mml3BlChSByp9X2U3Ib88WbyZr.jpg"
     },
     {
+      "id": "yt-u5DuCkB-G-c",
+      "youtubeId": "u5DuCkB-G-c",
+      "title": "Extra Service",
+      "year": 2017,
+      "runtimeMinutes": 103,
+      "genre": "Comedy",
+      "director": "Chris Martinez",
+      "cast": [
+        "Arci Muñoz",
+        "Coleen Garcia",
+        "Jessy Mendiola",
+        "Tessie Tomas",
+        "Carmi Martin"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "The story revolves on the amazing adventures of Aw, Em and Gee, who are mild-mannered massage therapists by day and sexy secret agents who solve crimes by night. They are then tasked to embark on a top-level secret mission to retrieve the precious “Perlas Ng Silangan” in exchange for their lives and freedom",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/5J7zmGrSX4r3MF47VUM60aFwLQt.jpg"
+    },
+    {
+      "id": "yt-MJxNfJlf2nA",
+      "youtubeId": "MJxNfJlf2nA",
+      "title": "Bar Boys",
+      "year": 2017,
+      "runtimeMinutes": 110,
+      "genre": "Comedy",
+      "director": "Kip Oebanda",
+      "cast": [
+        "Carlo Aquino",
+        "Rocco Nacino",
+        "Enzo Pineda",
+        "Kean Cipriano",
+        "Anna Luna"
+      ],
+      "channelName": "Kolehiyana",
+      "channelUrl": "https://www.youtube.com/@kolehiyana",
+      "synopsis": "The misadventures of three young men who try their luck in the college of law. As their friendship, families, relationships and convictions are brought to breaking point, they must keep their heads and emotions together as they prepare for the big day.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/g5msoa2He4jbu5k3HLa0hhkVL0W.jpg"
+    },
+    {
+      "id": "yt-3l2YLfP4uTY",
+      "youtubeId": "3l2YLfP4uTY",
+      "title": "The Super Parental Guardians",
+      "year": 2016,
+      "runtimeMinutes": 115,
+      "genre": "Comedy",
+      "director": "Joyce E. Bernal",
+      "cast": [
+        "Vice Ganda",
+        "Coco Martin",
+        "Awra Briguela",
+        "Assunta de Rossi",
+        "Onyok Pineda"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A family movie that revolves around unlikely \"parents\" Arci and Paco. Arci gains custody of his best friend's children Megan and Ernie just before she dies. The children's uncle, Paco, has no choice but to join this newfound family. Arci and Paco will now embark on the craziest and greatest adventure of their lives as they play the roles of Momshie and Popshie to both Megan and Ernie.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/fnOBffRkTHfNJ1gL1M442U5ekcN.jpg"
+    },
+    {
+      "id": "yt-J4Y73Ee0zGM",
+      "youtubeId": "J4Y73Ee0zGM",
+      "title": "The Achy Breaky Hearts",
+      "year": 2016,
+      "runtimeMinutes": 119,
+      "genre": "Romance",
+      "director": "Antoinette Jadaone",
+      "cast": [
+        "Jodi Sta. Maria",
+        "Richard Yap",
+        "Ian Veneracion",
+        "Sarah Lahbati",
+        "Desiree del Valle"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Chinggay, a jewelry shop manager, is one of the single women in their 30’s who feels the pressure to find love. She goes out on dates with men but none of them seem to make the cut. You may blame her high standards but the pain from her previous relationship could also be affecting her judgment on men. Now, her love life is suffering a drought for seven years. Everything changes when suddenly, two men are interested to be with her. Ryan bought an engagement ring from Chinggay only to be rejected by his girlfriend. Chinggay helps Ryan to get back with his girlfriend but they end up losing the ring and becoming good friends. On the other hand, Chinggay’s ex-boyfriend Frank is persistent to redeem himself and to prove that he deserves a second chance with Chinggay. Chinggay finds herself torn between two kinds of love.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/19SolFsLKYPLSzGCZAfGVjsA2h7.jpg"
+    },
+    {
       "id": "yt-TB_bwb7K-7E",
       "youtubeId": "TB_bwb7K-7E",
       "title": "Sunday Beauty Queen",
@@ -443,22 +1219,6 @@
       "synopsis": "Sunday Beauty Queen is a 2016 Filipino documentary film directed by Baby Ruth Villarama and follows a group of expatriate domestic workers in Hong Kong as they prepare to take part in an annual beauty pageant. It made its world premiere in the Wide Angle documentary competition at the 21st Busan International Film Festival in 2016.",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w780/xUuhCOSYXcItyYzYTtltc5Pg1UC.jpg"
-    },
-    {
-      "id": "yt-u4RXUo-0ax8",
-      "youtubeId": "u4RXUo-0ax8",
-      "title": "Patintero",
-      "year": 2016,
-      "runtimeMinutes": 94,
-      "genre": "Drama",
-      "director": "Independent Release",
-      "cast": [
-        "Featured Filipino Cast"
-      ],
-      "channelName": "TBA Studios",
-      "channelUrl": "https://www.youtube.com/@TBAStudios",
-      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
-      "restored": false
     },
     {
       "id": "yt-e0B9-zHJSYU",
@@ -482,30 +1242,95 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/vdZ6j1mjx79jblQlTs0B2QwPHPI.jpg"
     },
     {
+      "id": "yt-iwXlbQa8D8I",
+      "youtubeId": "iwXlbQa8D8I",
+      "title": "Gasping for Air",
+      "year": 2016,
+      "runtimeMinutes": 103,
+      "genre": "Drama",
+      "director": "Carlo Obispo",
+      "cast": [
+        "Carlos Dala",
+        "Barbara Miguel",
+        "Therese Malvar",
+        "Sue Prado",
+        "Patricia Javier"
+      ],
+      "channelName": "TBA Studios",
+      "channelUrl": "https://www.youtube.com/@TBAStudios",
+      "synopsis": "When his sister disappears after leaving their home in hopes of singing stardom, Luis tracks her down and discovers the grim reality of her whereabouts.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/ct84RIhvKrL3pp9Dav2FANV81yB.jpg"
+    },
+    {
       "id": "yt-JQxj9zzXoxY",
       "youtubeId": "JQxj9zzXoxY",
       "title": "Birdshot",
       "year": 2016,
-      "runtimeMinutes": 117,
+      "runtimeMinutes": 116,
       "genre": "Horror",
       "director": "Mikhail Red",
       "cast": [
         "Mary Joy Apostol",
         "Arnold Reyes",
+        "John Arcilla",
         "Ku Aquino",
-        "John Arcilla"
+        "Dido De La Paz"
       ],
       "channelName": "TBA Studios",
       "channelUrl": "https://www.youtube.com/@TBAStudios",
-      "synopsis": "Birdshot is a 2016 Philippine coming-of-age thriller film written, directed and edited by Mikhail Red. Starring Mary Joy Apostol, Arnold Reyes, Ku Aquino, and John Arcilla, its story revolves around a farm girl (Apostol) in the countryside, who unwittingly kills a Philippine eagle, and two police officers assigned to track down the haribon's killer while investigating the myste",
-      "restored": false
+      "synopsis": "A farm girl mistakenly shoots and kills an endangered Philippine Eagle. When authorities begin a manhunt to track down the eagle’s killer, they stumble upon an even more horrific discovery.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/f05JIHJoXHe7XzpaM8jcKBeqYHj.jpg"
+    },
+    {
+      "id": "yt-U5O0LtLXh34",
+      "youtubeId": "U5O0LtLXh34",
+      "title": "You're Still The One",
+      "year": 2015,
+      "runtimeMinutes": 116,
+      "genre": "Drama",
+      "director": "Chris Martinez",
+      "cast": [
+        "Maja Salvador",
+        "Dennis Trillo",
+        "Richard Yap",
+        "Ellen Adarna",
+        "Melai Cantiveros"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Years after their college relationship fell apart, Jojo and Ellise meet again, but Jojo is already engaged to Racquel so Ellise decides to contain her feelings for Jojo to herself. The two remained as friends, constantly denying the feelings that they have for one another. Ellise starts dating Vincent but she will soon have to decide if she should choose the right love that came at the wrong time or the wrong love that came at the right time.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/oz647zVwMVjSYhu9QsVmLp6udYB.jpg"
+    },
+    {
+      "id": "yt-g3K8kUNjaEw",
+      "youtubeId": "g3K8kUNjaEw",
+      "title": "You're My Boss",
+      "year": 2015,
+      "runtimeMinutes": 116,
+      "genre": "Romance",
+      "director": "Antoinette Jadaone",
+      "cast": [
+        "Toni Gonzaga",
+        "Coco Martin",
+        "Freddie Webb",
+        "JM de Guzman",
+        "Gloria Sevilla"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A woman who is looking for acceptance, who's looking for love, who wants to be appreciated and who wants to belong find what she's looking for from her personal assistant.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/lqEZAcNdSrRJUd5I7iABXXjAdNG.jpg"
     },
     {
       "id": "yt-rsHr_2kIuo8",
       "youtubeId": "rsHr_2kIuo8",
       "title": "Water Lemon",
       "year": 2015,
-      "runtimeMinutes": 100,
+      "runtimeMinutes": 104,
       "genre": "Drama",
       "director": "Lemuel Lorca",
       "cast": [
@@ -564,6 +1389,27 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/iiTfe4KaVgQjj6aGzbPzJVJD1bP.jpg"
     },
     {
+      "id": "yt-WzTY6VJwkuM",
+      "youtubeId": "WzTY6VJwkuM",
+      "title": "Just the Way You Are",
+      "year": 2015,
+      "runtimeMinutes": 107,
+      "genre": "Drama",
+      "director": "Theodore Boborol",
+      "cast": [
+        "Enrique Gil",
+        "Liza Soberano",
+        "Yves Flores",
+        "Sue Ramirez",
+        "Erin Ocampo"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Drake gets into a betting game with his best friend which involves courting the unsuspecting Sophia. When Sophia finally falls for him Drake must tell her that everything was just a game, a bet.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/z39JOhCsKVzKwi9DOKh84qV4hsN.jpg"
+    },
+    {
       "id": "yt-fE9rYMvbMZ4",
       "youtubeId": "fE9rYMvbMZ4",
       "title": "Haunted Mansion",
@@ -589,7 +1435,7 @@
       "youtubeId": "olCDmjgAFT0",
       "title": "Beauty and the Bestie",
       "year": 2015,
-      "runtimeMinutes": 112,
+      "runtimeMinutes": 113,
       "genre": "Action",
       "director": "Wenn V. Deramas",
       "cast": [
@@ -603,6 +1449,27 @@
       "synopsis": "A secret agent recruits his estranged childhood best friend—a struggling photographer—to impersonate a kidnapped pageant contestant in an undercover mission.",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w780/sSILCAKaVrNysw34Sou5rutUQOI.jpg"
+    },
+    {
+      "id": "yt-JrNh3MRTFZA",
+      "youtubeId": "JrNh3MRTFZA",
+      "title": "As One",
+      "year": 2015,
+      "runtimeMinutes": 90,
+      "genre": "Drama",
+      "director": "Chuck Gutierrez",
+      "cast": [
+        "Angeli Bayani",
+        "Rio Locsin",
+        "Jess Mendoza",
+        "Mon Confiado",
+        "Perry Dizon"
+      ],
+      "channelName": "TBA Studios",
+      "channelUrl": "https://www.youtube.com/@TBAStudios",
+      "synopsis": "A thriller about a never-ending war, a town ravaged by a devastating storm, and the woman caught in between.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/hdZnQixcRFk9tgyhTw9EV91mnjc.jpg"
     },
     {
       "id": "yt-cY9OTttyPZ4",
@@ -646,6 +1513,27 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/uuPm7q494mxQTrc5AhczyL82NSq.jpg"
     },
     {
+      "id": "yt-3SE3YKY5G1o",
+      "youtubeId": "3SE3YKY5G1o",
+      "title": "Talk Back and You're Dead",
+      "year": 2014,
+      "runtimeMinutes": 120,
+      "genre": "Romance",
+      "director": "Andoy Ranay",
+      "cast": [
+        "Nadine Lustre",
+        "James Reid",
+        "Joseph Marco",
+        "Yassi Pressman",
+        "Candy Pangilinan"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Samantha falls in love with a hot-headed guy named Top, the leader of a gang.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/dp8hL2PBvX3slz3P3fagKRbLzBf.jpg"
+    },
+    {
       "id": "yt-Tsw6OpaMtFM",
       "youtubeId": "Tsw6OpaMtFM",
       "title": "K'na, The Dreamweaver",
@@ -665,6 +1553,69 @@
       "synopsis": "When Kana, a young T'boli woman, becomes a dreamweaver, she has the chance to weave together her village's warring clans. But, will she give up true love to do so?",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w780/7fI7caCMROTBopPmTj1HX7jyrdY.jpg"
+    },
+    {
+      "id": "yt-jyj8128qTLU",
+      "youtubeId": "jyj8128qTLU",
+      "title": "Forevermore",
+      "year": 2014,
+      "runtimeMinutes": 105,
+      "genre": "Romance",
+      "director": "Cathy Garcia-Sampana",
+      "cast": [
+        "Enrique Gil",
+        "Liza Soberano",
+        "Yves Flores",
+        "Diego Loyzaga",
+        "Sofia Andres"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A spoiled rich boy sent to province who meets a hardworking poor girl, and through constant clashes and shared struggles, they grow as individuals and eventually fall in love despite their different worlds.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/q6Or6EUMiI0vNq2iqHdRVr5bf06.jpg"
+    },
+    {
+      "id": "yt-QKk1qqweuUs",
+      "youtubeId": "QKk1qqweuUs",
+      "title": "Da Possessed",
+      "year": 2014,
+      "runtimeMinutes": 120,
+      "genre": "Comedy",
+      "director": "Joyce E. Bernal",
+      "cast": [
+        "Vhong Navarro",
+        "Solenn Heussaff",
+        "John Lapus",
+        "Matet De Leon",
+        "Joey Marquez"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A cowardly man unwittingly unleashes three spirits seeking revenge against the family he works for. The spirits take turns taking over his body, causing all sorts of mischief along the way.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/9baJOevEP2l0OcWj3nI2BSaMwNx.jpg"
+    },
+    {
+      "id": "yt-Cc9OP3gY5jQ",
+      "youtubeId": "Cc9OP3gY5jQ",
+      "title": "Beauty in a Bottle",
+      "year": 2014,
+      "runtimeMinutes": 101,
+      "genre": "Comedy",
+      "director": "Antoinette Jadaone",
+      "cast": [
+        "Angelica Panganiban",
+        "Angeline Quinto",
+        "Assunta de Rossi",
+        "Empress Schuck",
+        "Tom Rodriguez"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Three women struggle to cope with their insecurities and body image as they get caught up in the craze over a new beauty product",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/lF1x7HaLcrSi0Z6EJjSx7qtxl2s.jpg"
     },
     {
       "id": "yt-4MunJeIJOxw",
@@ -689,7 +1640,7 @@
       "youtubeId": "zKrA9-yd5Ow",
       "title": "Girl, Boy, Bakla, Tomboy",
       "year": 2013,
-      "runtimeMinutes": 106,
+      "runtimeMinutes": 98,
       "genre": "Comedy",
       "director": "Wenn V. Deramas",
       "cast": [
@@ -727,11 +1678,32 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/dXFd3yc25ZheTr2AIal0R8fSc9J.jpg"
     },
     {
+      "id": "yt-d9LTemXHIvA",
+      "youtubeId": "d9LTemXHIvA",
+      "title": "A Moment In Time",
+      "year": 2013,
+      "runtimeMinutes": 105,
+      "genre": "Drama",
+      "director": "Manny Palo",
+      "cast": [
+        "Coco Martin",
+        "Julia Montes",
+        "Gabby Concepcion",
+        "Cherie Gil",
+        "Zsa Zsa Padilla"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A painter's new muse becomes his nemesis when he discovers her connection to his past.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/wXqkmAlSHeo3ctvxBemHhtCsNYq.jpg"
+    },
+    {
       "id": "yt-ktq4dTqCU1g",
       "youtubeId": "ktq4dTqCU1g",
       "title": "This Guy's In Love With U Mare!",
       "year": 2012,
-      "runtimeMinutes": 105,
+      "runtimeMinutes": 98,
       "genre": "Comedy",
       "director": "Wenn V. Deramas",
       "cast": [
@@ -746,6 +1718,27 @@
       "synopsis": "A man tries to keep his partner from straying by romancing the object of the man's affections himself.",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w780/tX7s3BYYYrPRbGIhPgsQNLLGr1e.jpg"
+    },
+    {
+      "id": "yt-is3EXSkXaGU",
+      "youtubeId": "is3EXSkXaGU",
+      "title": "The Mistress",
+      "year": 2012,
+      "runtimeMinutes": 125,
+      "genre": "Romance",
+      "director": "Olivia M. Lamasan",
+      "cast": [
+        "Bea Alonzo",
+        "John Lloyd Cruz",
+        "Ronaldo Valdez",
+        "Hilda Koronel",
+        "Anita Linda"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A young woman is torn between the affections of her two lovers. One is a young bachelor who brings passion into her life. The other is a married man who has kept her as his mistress for years. Architect JD has a chip on his shoulder about his father Rico never really accepting him as his son. Seamstress Sari struggles to take care of her family. The two meet by chance, and JD aggressively pursues Saris affections. Though the two are clearly a good match, there is a problem standing in the way of their bliss: Sari is the mistress of JDs father. Against his better judgment, JD continues to court Sari even after finding out this difficult fact. He hides his true identity as Ricos son, and fights to win Saris heart.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/2HYvAhyrIaYG2AcdyAZX4FWIZo2.jpg"
     },
     {
       "id": "yt-HkMwOcgNPAs",
@@ -767,6 +1760,111 @@
       "synopsis": "A tale of an innocent woman who unravels horrible truths while in search of her long lost sister in the city.",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w780/zp4VSfU1qZqdJhhdwKo4EClVwNo.jpg"
+    },
+    {
+      "id": "yt-4WPemgo0Z20",
+      "youtubeId": "4WPemgo0Z20",
+      "title": "Amorosa: The Revenge",
+      "year": 2012,
+      "runtimeMinutes": 103,
+      "genre": "Drama",
+      "director": "Topel Lee",
+      "cast": [
+        "Angel Aquino",
+        "Empress Schuck",
+        "Enrique Gil",
+        "Martin del Rosario",
+        "Jane Oineza"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "After suffering from a vehicular accident, Rosa and her sons transfer to the province. She hopes that the new place will heal the rift between her and her younger son, Rommel. Little does she know that their  lives will be at risk when the vengeful ghost of the woman without face threatens them. As she struggles to find a way to end the hauntings, she discovers a truth that will change her life forever.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/inZGjx8KRWdTZYPSinFFJkpc3im.jpg"
+    },
+    {
+      "id": "yt-0blaowKpnP0",
+      "youtubeId": "0blaowKpnP0",
+      "title": "Way Back Home",
+      "year": 2011,
+      "runtimeMinutes": 120,
+      "genre": "Drama",
+      "director": "Jerry Lopez Sineneng",
+      "cast": [
+        "Kathryn Bernardo",
+        "Julia Montes",
+        "Sam Concepcion",
+        "Enrique Gil",
+        "Tonton Gutierrez"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Jessica Santiago and Ana Bartolome are two sisters who have lived in separate lives for 12 long years. Jessie, though an excellent student, has grown to feel sorrow over Ana’s loss, while Ana, not knowing that she’s an orphan, grew up in a far-flung fishing village. When they meet in a swimming competition, the Santiagos exert effort to bring Ana back. But when Ana returns home, Jessie feels more abandoned & lovelorn. With their relationship turning sour, Jessie’s life is terribly put in danger. In the end, the two sisters find home where their hearts truly lie.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/iHqiIfTrRYEIavBHv0kkkGebaM2.jpg"
+    },
+    {
+      "id": "yt-kY6OAbdikLc",
+      "youtubeId": "kY6OAbdikLc",
+      "title": "Pak! Pak! My Dr. Kwak!",
+      "year": 2011,
+      "runtimeMinutes": 115,
+      "genre": "Comedy",
+      "director": "Tony Y. Reyes",
+      "cast": [
+        "Vic Sotto",
+        "Bea Alonzo",
+        "Zaijian Jaranilla",
+        "Xyriel Manabat",
+        "Pokwang"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Angelo dreams of creating a medicine that could cure his father’s illness. With some knowledge about medicinal herbs, he makes a living as a faith healer. Everyone believes him, except Cielo Delos Santos, a doctor who swears to do everything to uncover Angelo’s secret. Things get a little complicated when Angelito, an exiled angel comes down to earth to help Angelo become a better man. As the three of them try to achieve their own goals, they realize that they need each other more than they are willing to admit.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/mvR20DvdXGpfnNv33z42rjyYo0M.jpg"
+    },
+    {
+      "id": "yt-zKB_Tss1jMY",
+      "youtubeId": "zKB_Tss1jMY",
+      "title": "Enteng ng Ina Mo",
+      "year": 2011,
+      "runtimeMinutes": 110,
+      "genre": "Comedy",
+      "director": "Tony Y. Reyes",
+      "cast": [
+        "Vic Sotto",
+        "Ai-Ai delas Alas",
+        "Eugene Domingo",
+        "Bing Loyzaga",
+        "Oyo Boy Sotto"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Enteng wants to retire as the hero of Engkantasya and have a normal life with his family without the magical elements. Ina longs to have the right partner to be with her for the rest of her life. One day, Enteng is placed under a powerful evil spell by the evil witch Satana to fall in love with another woman. And when he meets Ina, he exerts all the effort Ina to fall for him. Ina, on the other hand, slowly opens her heart for this new opportunity of love.  Enteng then tries his best to be a father to Ina’s children even if they are not fully supportive of him. But when their relationship gets serious, Ina discovers the truth – Enteng already has a family.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/zSrWrdfQBeuzvGLWbYlat69JK45.jpg"
+    },
+    {
+      "id": "yt-0vJZ21bQ4gA",
+      "youtubeId": "0vJZ21bQ4gA",
+      "title": "Bulong",
+      "year": 2011,
+      "runtimeMinutes": 105,
+      "genre": "Comedy",
+      "director": "Chito S. Roño",
+      "cast": [
+        "Vhong Navarro",
+        "Angelica Panganiban",
+        "Bangs Garcia",
+        "Ruben Gonzaga",
+        "Angie Ferro"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Hospital worker Conan is hopelessly in love with a sexy and beautiful nurse named Ellen. He is on friendly terms with the alluring lady, but gets desperate when he sees her kissing a resident doctor. The jealous guy seeks the help of his friends and learns about the power of a wish whispered to the dead. He scampers off to a wake and surreptitiously opens the casket. In a barely audible way, he whispers: Mahalin ako ni Ellen.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/xorKj4gGVAyFHKEIj0fOqD4LzMc.jpg"
     },
     {
       "id": "yt-NzSPoT7jtlw",
@@ -794,7 +1892,7 @@
       "youtubeId": "uMxFcRWIEtE",
       "title": "A Mother's Story",
       "year": 2011,
-      "runtimeMinutes": 110,
+      "runtimeMinutes": 99,
       "genre": "Drama",
       "director": "John-D Lazatin",
       "cast": [
@@ -832,6 +1930,48 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/u2AyRzTLb8Dic0DcXb0bD0spbng.jpg"
     },
     {
+      "id": "yt-docloAcqewg",
+      "youtubeId": "docloAcqewg",
+      "title": "I Do",
+      "year": 2010,
+      "runtimeMinutes": 110,
+      "genre": "Romance",
+      "director": "Veronica Velasco",
+      "cast": [
+        "Erich Gonzales",
+        "Dennis Padilla",
+        "Enchong Dee",
+        "Pokwang",
+        "Jun Urbano"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Mayumi is a girl with a happy disposition in life who dreams of meeting her \"the one\" someday. She has been dreaming of meeting her \"the one\" and having the perfect wedding ever since she was a little girl. When she meets Lance, a Chinese descendant, in a wedding, she immediately knows that he is \"the one\" she is waiting for, her faith and destiny. The two of them become lovers despite the unwillingness of their families to their relationship.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/uYl9nkD1e5Kut5Z1YbJCeUkA3jp.jpg"
+    },
+    {
+      "id": "yt-TONs02fIBEU",
+      "youtubeId": "TONs02fIBEU",
+      "title": "Dalaw",
+      "year": 2010,
+      "runtimeMinutes": 100,
+      "genre": "Drama",
+      "director": "Dondon S. Santos",
+      "cast": [
+        "Kris Aquino",
+        "Diether Ocampo",
+        "Gina Pareño",
+        "Karylle",
+        "Maliksi Morales"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "For the sake of her son, Paolo, Stella is re-married to another man, Anton, in the hopes of a having a whole and peaceful family life. However, after the wedding, she experiences major haunting that endangers her life and the people around her. All the clues are pointing to her dead husband. Feeling guilty of her ex-husband’s death, Stella tries to save her family from the ghost’s wrath. Along the way, secrets start to unravel and Stella is now unsure of who is haunting her and why she is being haunted.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/dueveRFwU0Pc8OJlq5ZdJ0MgNXj.jpg"
+    },
+    {
       "id": "yt-zK81Ze2UXAQ",
       "youtubeId": "zK81Ze2UXAQ",
       "title": "The Only Family",
@@ -851,6 +1991,27 @@
       "synopsis": "A story of a young couple, Charlie Sicat and U.S.-based Prince Price, who decides to get married after two years of long-distance relationship. But there is one hitch: Charlie’s father Dindo had promised to give his wife Sunshine another church ceremony to mark their 25th wedding anniversary. Dindo vehemently refuses to have both weddings take place. Prince’s attempt to win over Dindo is further complicated by his nouveau riche mother Marlene, who insists on having her son’s wedding done her way.",
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w500/afr3npTI0Zn6mMWD9mXbrjPVXWg.jpg"
+    },
+    {
+      "id": "yt-mZX3SN8xhK4",
+      "youtubeId": "mZX3SN8xhK4",
+      "title": "My Big Love",
+      "year": 2008,
+      "runtimeMinutes": 110,
+      "genre": "Drama",
+      "director": "Jade Castro",
+      "cast": [
+        "Sam Milby",
+        "Toni Gonzaga",
+        "Kristine Hermosa",
+        "Lito Pimentel",
+        "Dick Israel"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Pastry chef Macky has struggled with his weight for most of his life. It's not easy being fat, especially when you're secretly admiring a young socialite columnist named Ninia who gets the shock of her life when she sees Macky in his 300-pound glory. Macky hires Aira as personal trailer and in the process of losing weight, the two gained love and affection for each other. But soon after Aira agrees to accept an offer to work abroad, being the breadwinner of the family. Two years pass and the Macky who was once laughed at is now one of the most sought-after bachelors in town. Macky now has to choose who really is his big love: the woman he dreamed of all his life or the woman who loved him unconditionally?",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/l12SxWhgV33yHA1DYwSB6GLVwpf.jpg"
     },
     {
       "id": "yt-712Nq_ZY-P8",
@@ -891,6 +2052,48 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/lgZWfEBpESCIqmSBrLXRhbn2yDi.jpg"
     },
     {
+      "id": "yt-GR3_r_qyBmA",
+      "youtubeId": "GR3_r_qyBmA",
+      "title": "Lastikman",
+      "year": 2003,
+      "runtimeMinutes": 105,
+      "genre": "Comedy",
+      "director": "Tony Y. Reyes",
+      "cast": [
+        "Vic Sotto",
+        "Donita Rose",
+        "Epy Quizon",
+        "Michelle Bayle",
+        "Anne Curtis"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Young Hilario was nearby a rubber tree when it was struck by a meteorite. This incident gave Hilario the powers of elasticity and morphing. To honor his dead parents he vowed to use his powers for good. Hilario grows up and becomes Professor Larry, a teacher in Physics. He transforms into the superhero Lastikman to protect people from injustice and oppression.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/3LJqUdddv393Pre13TIASzsogUr.jpg"
+    },
+    {
+      "id": "yt-8fK1OGKXZRk",
+      "youtubeId": "8fK1OGKXZRk",
+      "title": "Asboobs: Asal Bobo",
+      "year": 2003,
+      "runtimeMinutes": 118,
+      "genre": "Comedy",
+      "director": "Danilo Cabreira",
+      "cast": [
+        "Eddie Garcia",
+        "Epy Quizon",
+        "Paolo Contis",
+        "Vhong Navarro",
+        "Nancy Castiglione"
+      ],
+      "channelName": "Cinema One",
+      "channelUrl": "https://www.youtube.com/@CinemaOnePH",
+      "synopsis": "An ice cream vendor was bullied and thrown on a river.He swore to become a brave soldier. A spoiled brat snaps his adopted uncle and forced him to undergo military training. A barangay tanod is an action freak.He mauled even the well wishers for his birthday. A NEET accidentally burned a whole building while he was in an internet cafe.He was offered to be a soldier by his roommate. A mama's boy joins the military to strengthen his manhood and erase his mama's boy image.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/4wwwoOTvemOkAwGmgPQco6bYkKx.jpg"
+    },
+    {
       "id": "yt-iwWgHnPYENc",
       "youtubeId": "iwWgHnPYENc",
       "title": "Got 2 Believe",
@@ -916,7 +2119,7 @@
       "youtubeId": "HCzM1CkHFlc",
       "title": "Trip",
       "year": 2001,
-      "runtimeMinutes": 101,
+      "runtimeMinutes": 96,
       "genre": "Romance",
       "director": "Gilbert Perez",
       "cast": [
@@ -937,7 +2140,7 @@
       "youtubeId": "_RvpfI3dbyY",
       "title": "Anak",
       "year": 2000,
-      "runtimeMinutes": 135,
+      "runtimeMinutes": 115,
       "genre": "Drama",
       "director": "Rory B. Quintos",
       "cast": [
@@ -952,6 +2155,69 @@
       "synopsis": "A woman returns to the Philippines after working abroad to find that her family has fallen apart in her absence.",
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w780/g7rNNUQJsDM1tvoPWEdnvjKQK1N.jpg"
+    },
+    {
+      "id": "yt-YbAOpoKd0nA",
+      "youtubeId": "YbAOpoKd0nA",
+      "title": "Type Kita… Walang Kokontra!",
+      "year": 1999,
+      "runtimeMinutes": 91,
+      "genre": "Romance",
+      "director": "Toto Natividad",
+      "cast": [
+        "Cesar Montano",
+        "Dayanara Torres",
+        "Bayani Agbayani",
+        "John Regala",
+        "Gabriel Romulo"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Isabel Torres went to the Philippines to meet her Filipino penpal Primo. Primo, on the other hand, asked his cop cousin Victor to pretend to be him for he lacks enough confidence to woo his foreign lover. Victor, who is very much focused on doing his job perfectly, thoughtlessly granted his cousin’s request. However, as Victor gets to spend time with Isabel, he finds himself diverting his concerns in finding out if Isabel is the right woman for him. Isabel, on the other hand, couldn’t help but fall in love with Victor too. Primo got jealous with the blooming romance of his cousin and penpal, who is associated to Vernon, a drug lord who is plotting something against Victor.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/440sLJ6DfWgduXRBty2x3KVOoOP.jpg"
+    },
+    {
+      "id": "yt-W79s7TVQFu0",
+      "youtubeId": "W79s7TVQFu0",
+      "title": "Suspek",
+      "year": 1999,
+      "runtimeMinutes": 143,
+      "genre": "Drama",
+      "director": "Toto Natividad",
+      "cast": [
+        "Victor Neri",
+        "Sharmaine Arnaiz",
+        "Emilio Garcia",
+        "Raymond Bagatsing",
+        "Via Veloso"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A Filipino action drama film directed by Toto Natividad.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/2YadR9c65TUjpkMumd6w2ZqQYXI.jpg"
+    },
+    {
+      "id": "yt-IFDGU9F59OY",
+      "youtubeId": "IFDGU9F59OY",
+      "title": "Silaw",
+      "year": 1998,
+      "runtimeMinutes": 110,
+      "genre": "Drama",
+      "director": "Mark A. Reyes",
+      "cast": [
+        "Onemig Bondoc",
+        "Ace Espinosa",
+        "Bernadette Allyson",
+        "Red Sternberg",
+        "Jake Roxas"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Six unsuspecting teens are camping on the site of Mt. Lihim ng Aguila when they trip into a missile silo controlled by a demented, disgruntled, dishonorably discharged ex-general of the Army bent on creating chaos if his demand for acquittal is not granted.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/uigQvFxsw52sLHwYQzJulm1H97F.jpg"
     },
     {
       "id": "yt-fED8nkIfqG8",
@@ -975,11 +2241,184 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/cBYuKYzcnv3RlYMyQproiBB0KnS.jpg"
     },
     {
+      "id": "yt-qqRwuXiN-Rw",
+      "youtubeId": "qqRwuXiN-Rw",
+      "title": "Techno Warriors",
+      "year": 1997,
+      "runtimeMinutes": 86,
+      "genre": "Action",
+      "director": "Phillip Ko Fai",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "SOLAR WATCH NOW",
+      "channelUrl": "https://www.youtube.com/@Solar_Watch_Now",
+      "synopsis": "This tron-like sci-fi thriller begins with the kidnapping of Byran by Gator, a computer generated person. As cyber police Vicar and Morrey search through the network to rescue Byran and bring him and bring him back to the real world, they discover that the true mastermind is a group of techno ninjas intending on using Byran's computer expertise to control the entire system. Can Vicar and Morrey save Byran and the entire network from oblivion?",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/dSvsUbk0lbEC69ugNxEpl0o1y2S.jpg"
+    },
+    {
+      "id": "yt-SQWMz1LYsM8",
+      "youtubeId": "SQWMz1LYsM8",
+      "title": "Si Mokong, si Astig, at si Gamol",
+      "year": 1997,
+      "runtimeMinutes": 90,
+      "genre": "Comedy",
+      "director": "Independent Release",
+      "cast": [
+        "Janno Gibbs",
+        "Dennis Padilla",
+        "Andrew E.",
+        "John Regala",
+        "Rufa Mae Quinto"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "The goofy story of 3 buddies- Mokong, Astig and Gamol and how they managed to scrape up with what little they have in life to fulfill their dreams.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/57LKNoSyZ3ElTDXtpybEc5ccwKU.jpg"
+    },
+    {
+      "id": "yt-qhU2819cMM0",
+      "youtubeId": "qhU2819cMM0",
+      "title": "Pablik Enemi 1 n 2: Aksidental Heroes",
+      "year": 1997,
+      "runtimeMinutes": 109,
+      "genre": "Action",
+      "director": "Felix E. Dalay",
+      "cast": [
+        "Redford White",
+        "Dennis Padilla",
+        "Efren Reyes Jr.",
+        "Dencio Padilla",
+        "Rufa Mae Quinto"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Comedy legends Redford White and Dennis Padilla team in this fast paced wacky adventure as two bumbling idiots on the run after accidentally picking up a suitcase full of smuggled goods. Also stars Rufa Mae Quinto and Efren Reyes Jr.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/jNB7KegiH2UMNrfUV32wodqQYe5.jpg"
+    },
+    {
+      "id": "yt-qXNPBtyqGuo",
+      "youtubeId": "qXNPBtyqGuo",
+      "title": "Paano ang Puso Ko?",
+      "year": 1997,
+      "runtimeMinutes": 113,
+      "genre": "Romance",
+      "director": "Rory B. Quintos",
+      "cast": [
+        "Judy Ann Santos",
+        "Wowie De Guzman",
+        "Rico Yan",
+        "Dante Rivero",
+        "Daria Ramirez"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Ruben and Cecile are childhood friends who have feelings for each other that they do not yet understand. When Ruben's cousin, Jason, returns to the Philippines from the States, he meets Cecile, and despite their different social backgrounds, the two fall in love. Only then does Ruben realize how much in love he is with Cecile. But Jason has a secret that can turn all their lives upside down.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/5nwgF16XBGgp1HvcMqlxjsjfkPE.jpg"
+    },
+    {
+      "id": "yt-eATZKINtcjc",
+      "youtubeId": "eATZKINtcjc",
+      "title": "Go Johnny Go",
+      "year": 1997,
+      "runtimeMinutes": 93,
+      "genre": "Comedy",
+      "director": "Ipe Pelino",
+      "cast": [
+        "Willie Revillame",
+        "Rochelle Barrameda",
+        "Sherilyn Reyes-Tan",
+        "Boybits Victoria",
+        "Ato Agustin"
+      ],
+      "channelName": "Regal Entertainment, Inc.",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "A 1997 Filipino comedy film starring Johnny Abarrientos, Rochelle Barrameda, and Willie Revillame.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/6jSD1R7onRx9z2kZADpA0WsWRCA.jpg"
+    },
+    {
+      "id": "yt-NQiTAx6Ho5k",
+      "youtubeId": "NQiTAx6Ho5k",
+      "title": "Biyudo si Daddy, Biyuda si Mommy",
+      "year": 1997,
+      "runtimeMinutes": 118,
+      "genre": "Comedy",
+      "director": "Tony Y. Reyes",
+      "cast": [
+        "Vic Sotto",
+        "Coney Reyes",
+        "Anna Larrucea",
+        "Patrick Garcia",
+        "Julia Clarete"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "After losing both their spouses, Victor and Coney unexpectedly find themselves falling for each other. This film speaks of love's triumph despite the differences of their families.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/aQVFzupRdmnLOKVAvRKItOMhXA0.jpg"
+    },
+    {
+      "id": "yt-MvCZSB2GQzk",
+      "youtubeId": "MvCZSB2GQzk",
+      "title": "Angel de Jesus",
+      "year": 1997,
+      "runtimeMinutes": 95,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "SOLAR WATCH NOW",
+      "channelUrl": "https://www.youtube.com/@Solar_Watch_Now",
+      "synopsis": "Angel (Jestoni) is hired by Cong. Savedra (Bob) as the bodyguard of his lover Gigi (Mikee). Soon, Savedra earns the suspicion that Gigi is in love with Angel. When he accidentally kills Gigi, he decides to frame up Angel as the killer.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/2d0clzNc7Kq5o2UnzzZv80hTVQL.jpg"
+    },
+    {
+      "id": "yt-a9hA0P_nmxY",
+      "youtubeId": "a9hA0P_nmxY",
+      "title": "SPO4 Santiago: Sharpshooter",
+      "year": 1996,
+      "runtimeMinutes": 108,
+      "genre": "Action",
+      "director": "Pepe Marcos",
+      "cast": [
+        "Ramon \"Bong\" Revilla Jr."
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "SPO4 Santiago: Sharpshooter is a 1996 Filipino biographical action film directed by Pepe Marcos. The film stars Ramon \"Bong\" Revilla Jr. in the title role. The film is based on the life of Jaime Santiago, a former police officer who is currently a presiding judge of the Regional Trial Court in Manila.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/kFn1w71khMRAhog3outCwlUEtJQ.jpg"
+    },
+    {
+      "id": "yt-bhmrWDRvTfA",
+      "youtubeId": "bhmrWDRvTfA",
+      "title": "Neber 2-Geder COMEDY",
+      "year": 1996,
+      "runtimeMinutes": 111,
+      "genre": "Comedy",
+      "director": "Ben Feleo",
+      "cast": [
+        "Andrew E.",
+        "Redford White"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Neber 2-Geder is a 1996 Philippine comedy film co-written and directed by Ben Feleo. The film stars Andrew E. and Redford White.",
+      "restored": false
+    },
+    {
       "id": "yt-SK5SxAEvAvY",
       "youtubeId": "SK5SxAEvAvY",
       "title": "Magic Temple",
       "year": 1996,
-      "runtimeMinutes": 106,
+      "runtimeMinutes": 99,
       "genre": "Action",
       "director": "Peque Gallaga",
       "cast": [
@@ -996,11 +2435,53 @@
       "posterUrl": "https://image.tmdb.org/t/p/w780/k9w72zlRJFEebd5aGncbLlkAPXZ.jpg"
     },
     {
+      "id": "yt-rMympng4u8M",
+      "youtubeId": "rMympng4u8M",
+      "title": "Ikaw ang Mahal Ko",
+      "year": 1996,
+      "runtimeMinutes": 111,
+      "genre": "Action",
+      "director": "Tony Cruz",
+      "cast": [
+        "Fernando Poe Jr.",
+        "Vilma Santos",
+        "Paquito Diaz",
+        "Max Alvarado",
+        "Bob Soler"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Pilo, a mild-mannered bodyguard meets Miling, an old-fashioned girl who stows away when she learns that her aunt has betrothed her to the richest man in town. They quickly become enemies, but when they are meant to stay together, it doesn't really matter if their first meeting was disastrous.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/o1QGRvOeRm4u75EPqQu23mWidRg.jpg"
+    },
+    {
+      "id": "yt-XaPcsMqhmbc",
+      "youtubeId": "XaPcsMqhmbc",
+      "title": "Bilang Na ang Araw Mo",
+      "year": 1996,
+      "runtimeMinutes": 96,
+      "genre": "Action",
+      "director": "Toto Natividad",
+      "cast": [
+        "Cesar Montano",
+        "BB. Gandanghari",
+        "Charlene Gonzales",
+        "Dennis Roldan",
+        "Willie Revillame"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Rafael (Cesar) and Martin (Rustom) are childhood friends who grew up in different sides of the law. Rafael became a hitman, while Martin became a defense lawyer.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/gFQzCt8VkjAyDgrsxQ4cGV2OdXo.jpg"
+    },
+    {
       "id": "yt-EdGHKwZkPBg",
       "youtubeId": "EdGHKwZkPBg",
       "title": "Home Sic Home",
       "year": 1995,
-      "runtimeMinutes": 123,
+      "runtimeMinutes": 118,
       "genre": "Romance",
       "director": "Efren Jarlego",
       "cast": [
@@ -1015,6 +2496,44 @@
       "synopsis": "Berto is secretly in love with his neighbor Melanie, who hates him because of her constant unpleasant encounters with him. One day, Berto’s son’s petition to send him in the US has been approved, while Melanie also gets a visa to the US and plans to work as a teacher abroad. Meanwhile, Berto’s friend Robin also wins a ticket to fly abroad, so Berto and Robin fly together. Melanie always hates the times she bumps with Berto, who is intentionally snooping her. But on a particular day, Berto and Robin saves Melanie from the hands of sexual abusers who try to make a move on her. Melanie begins to appreciate Berto in a different light. The two became closer to each other when they were pressed in a situation that would send Melanie home, and would risk the life of Berto’s grandson. Melanie and Berto pretend as couple and the US immigration’s constant checking makes them stay closer than ever.",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/fkXd4kd2ovBr5yH7hZmxPrTCj7F.jpg"
+    },
+    {
+      "id": "yt-JWJLDzduXbE",
+      "youtubeId": "JWJLDzduXbE",
+      "title": "Father En Son",
+      "year": 1995,
+      "runtimeMinutes": 136,
+      "genre": "Comedy",
+      "director": "Dolphy",
+      "cast": [
+        "Dolphy",
+        "Vandolph",
+        "Zsa Zsa Padilla",
+        "Babalu",
+        "Bernardo Bernardo"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "A retired showman and his son get a shot at stardom.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/lKYASLyjTmQIL2TkUrvBRzy3Syv.jpg"
+    },
+    {
+      "id": "yt-j_7BCAonvsI",
+      "youtubeId": "j_7BCAonvsI",
+      "title": "Mistah",
+      "year": 1994,
+      "runtimeMinutes": 115,
+      "genre": "Action",
+      "director": "Ricardo \"Bebong\" Osorio",
+      "cast": [
+        "Robin Padilla",
+        "Rustom Padilla"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Mistah is a 1994 Philippine action war film directed by Ricardo \"Bebong\" Osorio. The film stars Robin Padilla, Roi Vinzon, BB Gandanghari, Rommel Padilla and Ana Roces. Mistah is a military slang meaning classmate or batchmate within the Philippine Military Academy.",
+      "restored": false
     },
     {
       "id": "yt-cSOPZQuJY6U",
@@ -1038,6 +2557,48 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/iRnaVkH9YVuJVmgEYYzqIoF8d0s.jpg"
     },
     {
+      "id": "yt-g-GdyNCjeRY",
+      "youtubeId": "g-GdyNCjeRY",
+      "title": "Barcelona",
+      "year": 1994,
+      "runtimeMinutes": 100,
+      "genre": "Comedy",
+      "director": "Whit Stillman",
+      "cast": [
+        "Taylor Nichols",
+        "Chris Eigeman",
+        "Tushka Bergen",
+        "Mira Sorvino",
+        "Pep Munné"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "During the 1980s, uptight Ted Boynton is a salesman working in the Barcelona office of a Chicago-based company. He receives an unexpected visit from his cousin Fred, a naval officer who has come to Spain on a public relations mission for a U.S. fleet. Not exactly friends in the past, Ted and Fred strike up relationships with women in the Spanish city and experience conflicts -- Ted with his employer, and Fred with the Barcelona community.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/gyP4rLbexXLpXIBigzxGPJfZ3G9.jpg"
+    },
+    {
+      "id": "yt-MEdyI0j4Iq0",
+      "youtubeId": "MEdyI0j4Iq0",
+      "title": "Andres Manambit: Angkan Ng Matatapang",
+      "year": 1992,
+      "runtimeMinutes": 110,
+      "genre": "Action",
+      "director": "Ike Jarlego Jr.",
+      "cast": [
+        "Eddie Garcia",
+        "Pinky de Leon",
+        "Eddie Gutierrez",
+        "Subas Herrero",
+        "Kier Legaspi"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Andres Manambit was a law enforcer who faced numerous attempts on his life by illegal loggers after he thwarted their efforts to bribe him. When they failed to kill him, they targeted his family instead.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/gwgTg18EjSahNqRcUggbSb0FnL5.jpg"
+    },
+    {
       "id": "yt-KL1Ao-P2zZU",
       "youtubeId": "KL1Ao-P2zZU",
       "title": "Sgt Patalinhug: CIS Special Operations Group",
@@ -1050,9 +2611,146 @@
       ],
       "channelName": "Cinema One",
       "channelUrl": "https://www.youtube.com/@CinemaOnePH",
-      "synopsis": "Follow our social media accounts:\nfacebook.com/Cinema1channel\ntwitter.com/c1nemaone\ninstagram.com/cinemaonechannel\ntiktok.com/@c1nemaone",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/aTuJY4FX7mswr4PavWhGOpMrV1j.jpg"
+    },
+    {
+      "id": "yt-H_2ZVucSIg0",
+      "youtubeId": "H_2ZVucSIg0",
+      "title": "Good Friend, Evil Enemy",
+      "year": 1991,
+      "runtimeMinutes": 110,
+      "genre": "Action",
+      "director": "Augusto Salvador",
+      "cast": [
+        "Fernando Poe Jr.",
+        "Vic Vargas",
+        "Marianne dela Riva",
+        "Dencio Padilla",
+        "Ali Sotto"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Ricardo accidentally kills his lover and requests his friend Mando, to serve the punishment. Meanwhile, the latter discovers that his friend ordered his assassination.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/zEpwZ3SyjYO9AsOhWtx9QIwcR03.jpg"
+    },
+    {
+      "id": "yt-TpQ5R7kgdCM",
+      "youtubeId": "TpQ5R7kgdCM",
+      "title": "Bong Revilla Jr.",
+      "year": 1991,
+      "runtimeMinutes": 106,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "SOLAR WATCH NOW",
+      "channelUrl": "https://www.youtube.com/@Solar_Watch_Now",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true
+    },
+    {
+      "id": "yt-wAUSQTJuAdg",
+      "youtubeId": "wAUSQTJuAdg",
+      "title": "Sa Diyos Lang Ako Susuko",
+      "year": 1990,
+      "runtimeMinutes": 105,
+      "genre": "Action",
+      "director": "Manuel 'Fyke' Cinco",
+      "cast": [
+        "Robin Padilla",
+        "Nanette Medved",
+        "Amy Perez",
+        "Leah Orosa",
+        "Roi Vinzon"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Romano is a soldier who swears never to take up arms again when his father was killed. When he finds out from insurgents about the identity of her father’s killer, he comes back for the ultimate vengeance.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/zApx8xg0oZufjcSo8MQ9cJHel3n.jpg"
+    },
+    {
+      "id": "yt-SJYOm0dxZrc",
+      "youtubeId": "SJYOm0dxZrc",
+      "title": "Rocky 'N Rolly",
+      "year": 1990,
+      "runtimeMinutes": 127,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
+      "id": "yt-IcZFzeoHXII",
+      "youtubeId": "IcZFzeoHXII",
+      "title": "Hukom .45",
+      "year": 1990,
+      "runtimeMinutes": 120,
+      "genre": "Action",
+      "director": "Rudy Dominguez",
+      "cast": [
+        "Eddie Garcia",
+        "Maria Isabel Lopez",
+        "Lani Lobangco",
+        "Adrianne Barredo",
+        "Jane Zaleta"
+      ],
+      "channelName": "SOLAR WATCH NOW",
+      "channelUrl": "https://www.youtube.com/@Solar_Watch_Now",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/5MWmDboHlQ1zfvVgCPLtmmgY4XX.jpg"
+    },
+    {
+      "id": "yt-q8EzbgmN3zw",
+      "youtubeId": "q8EzbgmN3zw",
+      "title": "Jones Bridge Massacre",
+      "year": 1989,
+      "runtimeMinutes": 120,
+      "genre": "Action",
+      "director": "Ben Yalung",
+      "cast": [
+        "Berting Labra",
+        "Lito Lapid",
+        "Ruel Vernal",
+        "Robert Talabis",
+        "Eddie Garcia"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "A 1988 Filipino action film starring Lito Lapid.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/gSrIZjy7cMEpnkTRAiOhsKKrqnn.jpg"
+    },
+    {
+      "id": "yt--PBcv4m6ZHs",
+      "youtubeId": "-PBcv4m6ZHs",
+      "title": "Immortal",
+      "year": 1989,
+      "runtimeMinutes": 125,
+      "genre": "Drama",
+      "director": "Eddie Garcia",
+      "cast": [
+        "Vilma Santos",
+        "Christopher de Leon",
+        "Cherie Gil",
+        "Liza Lorena",
+        "Tommy Abuel"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Two star-crossed lovers, meeting each other across several lifetimes, hoping that in each cycle they can break down the walls that keep them apart.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/lJE7CFl9E3yvNPRqA2sDpXPM7rs.jpg"
     },
     {
       "id": "yt-yPx8kT9ZySM",
@@ -1076,6 +2774,48 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/lfpJ3UMTO1aAg5deD5JH8Ekbn7N.jpg"
     },
     {
+      "id": "yt-0COpPTS4CA8",
+      "youtubeId": "0COpPTS4CA8",
+      "title": "Ang Lahat Ng Ito Pati Na Ang Langit",
+      "year": 1989,
+      "runtimeMinutes": 130,
+      "genre": "Drama",
+      "director": "Emmanuel H. Borlaza",
+      "cast": [
+        "Susan Roces",
+        "Dina Bonnevie",
+        "Dante Rivero",
+        "Rosa Rosal",
+        "Eddie Rodriguez"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "A famous dress designer who adopted the illegitimate daughter of one of her models. The little girl became her only joy after she turned into a recluse when she lost her fiance. Unknown to her that was only the beginning of her troubles with Dina. Dina returned from time to time with threats of blackmail kidnapping and other evil deeds.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/5D6T9lerJNrbOWuhfw71gZbdLqD.jpg"
+    },
+    {
+      "id": "yt-g7-91BBgHU8",
+      "youtubeId": "g7-91BBgHU8",
+      "title": "Smouldering Tears",
+      "year": 1988,
+      "runtimeMinutes": 121,
+      "genre": "Romance",
+      "director": "Ishmael Bernal",
+      "cast": [
+        "Lorna Tolentino",
+        "Gabby Concepcion",
+        "Richard Gomez",
+        "Alice Dixson",
+        "Gloria Romero"
+      ],
+      "channelName": "Regal Entertainment, Inc.",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "A scheme of two sisters fell through when the one falls for the other's estranged husband.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/s8oq6uwSlGTBUzsExm0ypJwmYfk.jpg"
+    },
+    {
       "id": "yt-9_026GEK57U",
       "youtubeId": "9_026GEK57U",
       "title": "Pik Pak Boom",
@@ -1097,11 +2837,66 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/556DV9YDSZpdrizLL9f0ha65GcV.jpg"
     },
     {
+      "id": "yt-TdMASmoDP0o",
+      "youtubeId": "TdMASmoDP0o",
+      "title": "Iyo ang Batas, Akin ang Katarungan",
+      "year": 1988,
+      "runtimeMinutes": 101,
+      "genre": "Action",
+      "director": "Leonardo L. Garcia",
+      "cast": [
+        "Ramon 'Bong' Revilla Jr.",
+        "Eddie Garcia",
+        "Paquito Diaz",
+        "Melissa Mendez",
+        "Romy Diaz"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Iyo ang Batas, Akin ang Katarungan is a 1988 Filipino action film directed by Leonardo L. Garcia. The film stars Ramon 'Bong' Revilla Jr., Eddie Garcia, Paquito Diaz, Melissa Mendez, and Romy Diaz. Produced by Buena Films International, it was released on September 22, 1988.",
+      "restored": false
+    },
+    {
+      "id": "yt-CxRxwathxFk",
+      "youtubeId": "CxRxwathxFk",
+      "title": "Chinatown sa Kuko ng Dragon",
+      "year": 1988,
+      "runtimeMinutes": 95,
+      "genre": "Action",
+      "director": "Pepe Marcos",
+      "cast": [
+        "Ramon 'Bong' Revilla Jr."
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Chinatown: Sa Kuko ng Dragon is a 1988 Filipino action film directed by Pepe Marcos and written by Humilde 'Meek' Roxas. It stars Ramon 'Bong' Revilla Jr., Tony Ferrer, Eddie Garcia, Aurora Sevilla, Mia Pratts, Rez Cortez, Christopher Paloma, Rommel Valdez, Baldo Marro, and Ruben Rustia. Produced and distributed by Four-N Films, the film was released on December 8, 1988.",
+      "restored": true
+    },
+    {
+      "id": "yt-b3hTF2661b8",
+      "youtubeId": "b3hTF2661b8",
+      "title": "Aguilar, May Oras Ka Rin",
+      "year": 1988,
+      "runtimeMinutes": 110,
+      "genre": "Action",
+      "director": "Independent Release",
+      "cast": [
+        "Eddie Garcia",
+        "Ronnie Ricketts",
+        "John Regala",
+        "Alexander vargas"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
+    },
+    {
       "id": "yt-o7-yZ14FnSs",
       "youtubeId": "o7-yZ14FnSs",
       "title": "Agila ng Maynila",
       "year": 1988,
-      "runtimeMinutes": 129,
+      "runtimeMinutes": 108,
       "genre": "Action",
       "director": "Pablo P. Santiago",
       "cast": [
@@ -1114,11 +2909,32 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/eID3aRoKRxDEXbzufTxAw1tZGFP.jpg"
     },
     {
+      "id": "yt-fSNjkba3fvc",
+      "youtubeId": "fSNjkba3fvc",
+      "title": "Balimbing",
+      "year": 1986,
+      "runtimeMinutes": 100,
+      "genre": "Comedy",
+      "director": "Jett C. Espiritu",
+      "cast": [
+        "Dolphy",
+        "Alma Moreno",
+        "Richard Gomez",
+        "Lotlot De Leon",
+        "Panchito"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/sKufrD0eYmEAjiPhuvlC6RApdzr.jpg"
+    },
+    {
       "id": "yt-idM7Hyr523k",
       "youtubeId": "idM7Hyr523k",
       "title": "Ulo Ng Gapo",
       "year": 1985,
-      "runtimeMinutes": 93,
+      "runtimeMinutes": 87,
       "genre": "Action",
       "director": "Nick Lizaso",
       "cast": [
@@ -1133,6 +2949,47 @@
       "synopsis": "Tony Espiritu is a man on the run. He is running for his life. He is running from his life. This action-drama film dramatizes the legend of the beginnings of Olongapo City",
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w780/giOqy8kMpOJFVC821Y2vVsAYL1c.jpg"
+    },
+    {
+      "id": "yt-TvLHpqaFh50",
+      "youtubeId": "TvLHpqaFh50",
+      "title": "Isa Isa Lang",
+      "year": 1985,
+      "runtimeMinutes": 123,
+      "genre": "Action",
+      "director": "Pablo Santiago",
+      "cast": [
+        "Fernando Poe Jr.",
+        "Marianne dela Riva",
+        "Paquito Diaz",
+        "Lito Anzures",
+        "Mario Escudero"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "The billiard ball is round... like the life of Carding which revolves around the billiard table for the survival of his small family. As a master of the game, he's prey to the big bets and vices of rich gamblers. He seeks revenge on them when he was falsely accused of playing the game backward.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/xYdwhexZtcslSLZEqlYQTIKiCBu.jpg"
+    },
+    {
+      "id": "yt-vyAnlLtXm4Y",
+      "youtubeId": "vyAnlLtXm4Y",
+      "title": "Ben Tumbling",
+      "year": 1985,
+      "runtimeMinutes": 115,
+      "genre": "Drama",
+      "director": "Diego Cagahastian",
+      "cast": [
+        "Lito Lapid",
+        "Suzanne Gonzales",
+        "Deborah Sun",
+        "George Estregan",
+        "Raul Aragon"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "A stuntman who dabbles as a petty thief for corrupt policemen decides to quit. His bosses do not let him go but, instead, he is tortured. His consistent brushes with the law earn him a prize on his head and attention from a daily.",
+      "restored": false
     },
     {
       "id": "yt-VU8jvRUnkEE",
@@ -1156,6 +3013,69 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/spkVWCVA1ZMzSHhJkxb7O6SStOt.jpg"
     },
     {
+      "id": "yt-CUGJfbIP2vU",
+      "youtubeId": "CUGJfbIP2vU",
+      "title": "Kapag Buhay Ang Inutang",
+      "year": 1983,
+      "runtimeMinutes": 120,
+      "genre": "Action",
+      "director": "Pablo Santiago",
+      "cast": [
+        "Fernando Poe Jr.",
+        "Dang Cecilio",
+        "Eddie Garcia",
+        "Paquito Diaz",
+        "Ruel Vernal"
+      ],
+      "channelName": "SOLAR WATCH NOW",
+      "channelUrl": "https://www.youtube.com/@Solar_Watch_Now",
+      "synopsis": "Mario seeks justice and hunts those who endanger his loved ones in an action-packed adventure filled with twists.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/exUXejpmL9BtYAwCN3DdaC7SUtn.jpg"
+    },
+    {
+      "id": "yt-vdqtYgOLSDw",
+      "youtubeId": "vdqtYgOLSDw",
+      "title": "Forgive and Forget",
+      "year": 1982,
+      "runtimeMinutes": 128,
+      "genre": "Romance",
+      "director": "Eddie Garcia",
+      "cast": [
+        "Sharon Cuneta",
+        "William Martinez",
+        "Nida Blanca",
+        "Nestor de Villa",
+        "Nova Villa"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Long separated husband and wife Nelly and and Nelson who are famous actors are being brought back together by their only daughter Sandra with the help of Auntie Irene and grandmother Beatriz.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/2AtpM8siJ65gk483gPaxQg5d8kG.jpg"
+    },
+    {
+      "id": "yt-q6INzGESnX8",
+      "youtubeId": "q6INzGESnX8",
+      "title": "Kapwa Simaron",
+      "year": 1981,
+      "runtimeMinutes": 93,
+      "genre": "Action",
+      "director": "Jerry O. Tirazona",
+      "cast": [
+        "Ace Vergel",
+        "Jess Lapid Jr.",
+        "George Estregan",
+        "Veronica Jones",
+        "Liz Alindogan"
+      ],
+      "channelName": "SOLAR WATCH NOW",
+      "channelUrl": "https://www.youtube.com/@Solar_Watch_Now",
+      "synopsis": "Two Outsiders visit the island the stop bandits in stealing a holy statue during the town's festival.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/2AW1ISzRXWmogKhh5Q7iiOWmKhy.jpg"
+    },
+    {
       "id": "yt-jQ2MdmF6xPo",
       "youtubeId": "jQ2MdmF6xPo",
       "title": "Ang Leon at ang Kuting",
@@ -1177,11 +3097,27 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/4QVshBBfuAijDlMA9JSXOQwyTqS.jpg"
     },
     {
+      "id": "yt-np6RAL7C0AA",
+      "youtubeId": "np6RAL7C0AA",
+      "title": "Salonga",
+      "year": 1978,
+      "runtimeMinutes": 90,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Official entry to the first Metro Manila Film Festival in 1978 directed by Romy Suzara and starred Rudy Fernandez, George Estregan, Trixia Gomez, Ruel Vernal, Raul Aragon, Dencio Padilla, Amy Austria, Rodolfo 'Boy' Garcia, Jose Romulo, and Veronica Jones",
+      "restored": false
+    },
+    {
       "id": "yt-uNBDbHJpDTE",
       "youtubeId": "uNBDbHJpDTE",
       "title": "Omeng Satanasia",
       "year": 1977,
-      "runtimeMinutes": 140,
+      "runtimeMinutes": 138,
       "genre": "Comedy",
       "director": "Frank Gray Jr.",
       "cast": [
@@ -1202,7 +3138,7 @@
       "youtubeId": "TmYtsEl6hoY",
       "title": "Little Christmas Tree",
       "year": 1977,
-      "runtimeMinutes": 102,
+      "runtimeMinutes": 101,
       "genre": "Drama",
       "director": "Pablo Santiago",
       "cast": [
@@ -1219,11 +3155,53 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/kF4DtPFLaZ2ikR6DKTTns3qxWly.jpg"
     },
     {
+      "id": "yt-iumvtIRRAIY",
+      "youtubeId": "iumvtIRRAIY",
+      "title": "Fung Ku",
+      "year": 1973,
+      "runtimeMinutes": 109,
+      "genre": "Comedy",
+      "director": "Jose 'Pepe' Wenceslao",
+      "cast": [
+        "Dolphy",
+        "Lotis Key",
+        "Cristina Reyes",
+        "Eddie Garcia",
+        "Joaquin Fajardo"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "A story about a kind man whose father was a kungfu master which his students murdered, so he seeks revenge even if he doesn't know kungfu.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/ayo3XiTVIQOzaXfThKEIKO3vNEq.jpg"
+    },
+    {
+      "id": "yt-rU314OIRMT4",
+      "youtubeId": "rU314OIRMT4",
+      "title": "The Devils",
+      "year": 1971,
+      "runtimeMinutes": 112,
+      "genre": "Drama",
+      "director": "Ken Russell",
+      "cast": [
+        "Vanessa Redgrave",
+        "Oliver Reed",
+        "Dudley Sutton",
+        "Max Adrian",
+        "Gemma Jones"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "In 17th-century Loudun, charismatic priest Father Grandier becomes the target of a political and religious conspiracy when Sister Jeanne’s obsession sparks accusations of possession and witchcraft, unleashing mass hysteria and a shocking struggle for power.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w780/8ApwSMdd9QehKjvW3fOmKVrnZXv.jpg"
+    },
+    {
       "id": "yt-G1Zm1fBTRKo",
       "youtubeId": "G1Zm1fBTRKo",
       "title": "Mga Kuwento ni Lola Basyang",
       "year": 1958,
-      "runtimeMinutes": 87,
+      "runtimeMinutes": 151,
       "genre": "Drama",
       "director": "Conrado Conde",
       "cast": [
@@ -1238,6 +3216,26 @@
       "synopsis": "A 1958 Filipino fantasy film with four stories from the original \"Mga Kuwento ni Lola Basyang\" by Severino Reyes.",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/78gCt2d472fn7cGnm9US3GlZimq.jpg"
+    },
+    {
+      "id": "yt-Csm9a1FY3kQ",
+      "youtubeId": "Csm9a1FY3kQ",
+      "title": "College Love",
+      "year": 1929,
+      "runtimeMinutes": 80,
+      "genre": "Comedy",
+      "director": "Nat Ross",
+      "cast": [
+        "George J. Lewis",
+        "Eddie Phillips",
+        "Dorothy Gulliver",
+        "Churchill Ross",
+        "Hayden Stevenson"
+      ],
+      "channelName": "Sudheer Talks",
+      "channelUrl": "https://www.youtube.com/@SudheerTalksPodcast",
+      "synopsis": "A college football player protects his friend by pretending that it was he, not the friend, who drank himself unconscious the night before the big game. A lost film.",
+      "restored": false
     }
   ]
 }

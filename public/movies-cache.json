@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T15:50:53+00:00",
+  "updatedAt": "2026-12-30T16:51:15+00:00",
   "minRuntimeMinutes": 61,
   "matchThreshold": 0.7,
-  "count": 181,
+  "count": 193,
   "movies": [
     {
       "id": "yt-JKPLnZGniC8",
@@ -213,6 +213,22 @@
       "channelUrl": "https://www.youtube.com/@octoartsfilms",
       "synopsis": "Full-length Tagalog movie hosted on YouTube.",
       "restored": false
+    },
+    {
+      "id": "yt-c-z02KU8q9c",
+      "youtubeId": "c-z02KU8q9c",
+      "title": "Mahirap Patayin Masamang Buhayin",
+      "year": 2026,
+      "runtimeMinutes": 93,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true
     },
     {
       "id": "yt-zDxtvcnw30Y",
@@ -429,7 +445,7 @@
       "youtubeId": "93NK3BmQWZY",
       "title": "A Nice Indian Boy",
       "year": 2025,
-      "runtimeMinutes": 96,
+      "runtimeMinutes": 92,
       "genre": "Romance",
       "director": "Roshan Sethi",
       "cast": [
@@ -707,7 +723,7 @@
       "youtubeId": "BN_LVGCcTX4",
       "title": "Yours Truly, Shirley",
       "year": 2019,
-      "runtimeMinutes": 84,
+      "runtimeMinutes": 88,
       "genre": "Drama",
       "director": "Nigel Santos",
       "cast": [
@@ -880,7 +896,7 @@
       "youtubeId": "KTzqVf36tF0",
       "title": "Finding You",
       "year": 2019,
-      "runtimeMinutes": 97,
+      "runtimeMinutes": 98,
       "genre": "Drama",
       "director": "Easy Ferrer",
       "cast": [
@@ -1292,7 +1308,7 @@
       "youtubeId": "MJxNfJlf2nA",
       "title": "Bar Boys",
       "year": 2017,
-      "runtimeMinutes": 110,
+      "runtimeMinutes": 116,
       "genre": "Comedy",
       "director": "Kip Oebanda",
       "cast": [
@@ -1308,6 +1324,28 @@
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/9T4s7p8EOSWAclF1r7xm6Eb1yoz.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/g5msoa2He4jbu5k3HLa0hhkVL0W.jpg"
+    },
+    {
+      "id": "yt-r0L3348YyOg",
+      "youtubeId": "r0L3348YyOg",
+      "title": "Women of the Weeping River",
+      "year": 2016,
+      "runtimeMinutes": 114,
+      "genre": "Drama",
+      "director": "Sheron R. Dayoc",
+      "cast": [
+        "Laila Putli P. Ulao",
+        "Sharifa Pearlsia P. Ali-Dans",
+        "Taha G. Daranda",
+        "Dalma D. Baginda",
+        "Hasim P. Kasim"
+      ],
+      "channelName": "TBA Studios",
+      "channelUrl": "https://www.youtube.com/@TBAStudios",
+      "synopsis": "Two women in a remote Muslim community confront an escalating blood feud and reach deep into themselves in hopes to undo the feud stretching back generations.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/nZBHrc9UPbuzWSwFFLpAxPKAyq5.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/u26quwdt8Aihy0AXyn7qcvIzk62.jpg"
     },
     {
       "id": "yt-3l2YLfP4uTY",
@@ -1424,7 +1462,7 @@
       "youtubeId": "JQxj9zzXoxY",
       "title": "Birdshot",
       "year": 2016,
-      "runtimeMinutes": 116,
+      "runtimeMinutes": 117,
       "genre": "Horror",
       "director": "Mikhail Red",
       "cast": [
@@ -1512,7 +1550,7 @@
       "youtubeId": "YJgeEsLMlfM",
       "title": "That Thing Called Tadhana",
       "year": 2015,
-      "runtimeMinutes": 110,
+      "runtimeMinutes": 93,
       "genre": "Romance",
       "director": "Antoinette Jadaone",
       "cast": [
@@ -1637,6 +1675,28 @@
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/5yUR5cSUL6htDAs6B4cz8PLAAtA.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/35KPAXsVEaAh6dqmX5rtE8dlKEV.jpg"
+    },
+    {
+      "id": "yt-1yGWkgCHGu0",
+      "youtubeId": "1yGWkgCHGu0",
+      "title": "The Gifted",
+      "year": 2014,
+      "runtimeMinutes": 96,
+      "genre": "Romance",
+      "director": "Chris Martinez",
+      "cast": [
+        "Anne Curtis",
+        "Cristine Reyes",
+        "Sam Milby",
+        "Arlene Muhlach",
+        "Ricky Rivero"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "Childhood best friend with a genius IQ become bittersweet rivals when they both fall for Mark.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/A9bM9XunFtptBmyqpNScKGzaC1c.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/7HAHkEeMkf8u3BZC5hRUJZK0yre.jpg"
     },
     {
       "id": "yt-w7VHBwKxmMQ",
@@ -2225,6 +2285,28 @@
       "backdropUrl": "https://image.tmdb.org/t/p/w780/l12SxWhgV33yHA1DYwSB6GLVwpf.jpg"
     },
     {
+      "id": "yt-0KRzyoSeMp0",
+      "youtubeId": "0KRzyoSeMp0",
+      "title": "A Very Special Love",
+      "year": 2008,
+      "runtimeMinutes": 105,
+      "genre": "Drama",
+      "director": "Cathy Garcia-Sampana",
+      "cast": [
+        "Sarah Geronimo",
+        "John Lloyd Cruz",
+        "Dante Rivero",
+        "Rowell Santiago",
+        "Irma Adlawan"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Laida Magtalas is a modern-day Belle who works hard to provide for her family while hoping that someday she will meet her prince charming and that they will live happily ever after together. That would-be prince charming is none other than \"Miggy\", the youngest member of the Montenegro clan — a well established family in the business world. Moony Laida's desire to finally meet Miggy leads her to apply as an Editorial Assistant at his newly launched men’s magazine, \"Bachelor\". In spite of the fact that a relationship with Miggy may prove to be a long shot, Laida revels working in such close proximity with the man of her dreams.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/rYDph1yGqY43X9Egpmm1EYunHhu.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/ww7Wcdsfue6l9hwRimbMiUTsWJC.jpg"
+    },
+    {
       "id": "yt-712Nq_ZY-P8",
       "youtubeId": "712Nq_ZY-P8",
       "title": "One More Chance",
@@ -2263,6 +2345,28 @@
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w500/3o0p8UtdbHxZIseaBsK8OwSy8og.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/lgZWfEBpESCIqmSBrLXRhbn2yDi.jpg"
+    },
+    {
+      "id": "yt-4YntEI0ZadI",
+      "youtubeId": "4YntEI0ZadI",
+      "title": "Pakners",
+      "year": 2003,
+      "runtimeMinutes": 117,
+      "genre": "Action",
+      "director": "Tony Y. Reyes",
+      "cast": [
+        "Fernando Poe Jr.",
+        "Efren 'Bata' Reyes",
+        "January Isaac",
+        "Candy Pangilinan",
+        "Tia Pusit"
+      ],
+      "channelName": "FPJ Productions",
+      "channelUrl": "https://www.youtube.com/@fpjproductions",
+      "synopsis": "Manuel is a man who's just been conned out of his savings. One day, when he meets up with Nanding, a jeepney driver, he has a plan for how the two of them can find riches. It is no other than billiards.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/pUVZq1UowaAXz2KE8QxrxANgCNt.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/wiJiBswoauABxD4Y45yd7C8QTMO.jpg"
     },
     {
       "id": "yt-GR3_r_qyBmA",
@@ -2351,11 +2455,33 @@
       "backdropUrl": "https://image.tmdb.org/t/p/w780/i6g4LzIt42nNXckoF9p3xgymsmk.jpg"
     },
     {
+      "id": "yt-H6I_Wgybq9I",
+      "youtubeId": "H6I_Wgybq9I",
+      "title": "New Moon",
+      "year": 2001,
+      "runtimeMinutes": 130,
+      "genre": "Action",
+      "director": "Marilou Diaz-Abaya",
+      "cast": [
+        "Cesar Montano",
+        "Amy Austria",
+        "Caridad Sanchez",
+        "Jericho Rosales",
+        "Ronnie Lazaro"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Ahmad belongs to the Bangsamoro people. While many of his kind are bent on fighting, thinking that Mindanao is only for the Muslims, Ahmad prefers to live a simple and peaceful life. He works as a doctor in Manila while his wife, Fatima, and his only son, Ibrahim, stay in Mindanao with his mother, Farida. Ahmad is shocked and devastated when Fatima breaks the confounding news. Ibrahim was killed by a stray bullet when vigilantes indiscriminately fire at their village. Ahmad goes back to where he came from Mindanao. Ibrahim’s death did not cause Ahmad to stop striving to live a peaceful life, much to the consternation of his brother, Musa. His brother takes an exactly opposite stand. Musa believes in waging a war against all the Kaafir (unbelievers) who may impede the Moro’s goal of independence. He even trains his young son, Rashid to a Muslim warrior’s life.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/k3NS8hgU7yPC3LX4HamWHFd45eN.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/eAz6zP8b2eFCGqEiJYVZFraaHRV.jpg"
+    },
+    {
       "id": "yt-hNEkdbXrYF8",
       "youtubeId": "hNEkdbXrYF8",
       "title": "Ayos Na... Ang Kasunod",
       "year": 2000,
-      "runtimeMinutes": 105,
+      "runtimeMinutes": 121,
       "genre": "Action",
       "director": "Boots Plata",
       "cast": [
@@ -2480,11 +2606,55 @@
       "backdropUrl": "https://image.tmdb.org/t/p/w780/cBYuKYzcnv3RlYMyQproiBB0KnS.jpg"
     },
     {
+      "id": "yt-0B2BgL7ainI",
+      "youtubeId": "0B2BgL7ainI",
+      "title": "Birador",
+      "year": 1998,
+      "runtimeMinutes": 90,
+      "genre": "Drama",
+      "director": "Edgardo Vinarao",
+      "cast": [
+        "Rudy Fernandez",
+        "Donita Rose",
+        "Victor Neri",
+        "Emilio Garcia",
+        "Daisy Reyes"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Mike Santana, a police officer, ruthlessly kills individuals and mistreats his wife, Gina. While attempting to expose and eliminate the actual perpetrators, he faces the imminent danger of losing his own life.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/28UsPEvRL98g3NUQm3hSIIZOROb.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/ftEgl96W72icCdcD061ruJ2GALF.jpg"
+    },
+    {
+      "id": "yt-oE0zomVlSio",
+      "youtubeId": "oE0zomVlSio",
+      "title": "Ang Pagbabalik ng Probinsyano",
+      "year": 1998,
+      "runtimeMinutes": 123,
+      "genre": "Action",
+      "director": "Fernando Poe Jr.",
+      "cast": [
+        "Fernando Poe Jr.",
+        "Anjanette Abayari",
+        "Paquito Diaz",
+        "Daniel Fernando",
+        "Lovely Rivero"
+      ],
+      "channelName": "VIVA Films",
+      "channelUrl": "https://www.youtube.com/@VIVAFilms",
+      "synopsis": "A rich mining baron threatens the peace of a small town in the Cordilleras by opening a mine on sacred ancestral land of the Maranggani tribe. Local police chief Ricardo and his team of native cops stand up to the baron and his goons to reclaim their homeland.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/2gxQ7wRvcyxXCoiA6Baphrmlm8d.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/4GiAl8xyJC3P5bV6uV5sD4zU7EA.jpg"
+    },
+    {
       "id": "yt-qqRwuXiN-Rw",
       "youtubeId": "qqRwuXiN-Rw",
       "title": "Techno Warriors",
       "year": 1997,
-      "runtimeMinutes": 86,
+      "runtimeMinutes": 87,
       "genre": "Action",
       "director": "Phillip Ko Fai",
       "cast": [
@@ -2565,6 +2735,27 @@
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/61cuenS73OKHzJXhpMDyarLwhib.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/5nwgF16XBGgp1HvcMqlxjsjfkPE.jpg"
+    },
+    {
+      "id": "yt-tZ1Jhl5YORQ",
+      "youtubeId": "tZ1Jhl5YORQ",
+      "title": "Home Along da Riles 2",
+      "year": 1997,
+      "runtimeMinutes": 117,
+      "genre": "Drama",
+      "director": "Efren Jarlego",
+      "cast": [
+        "Dolphy",
+        "Smokey Manaloto",
+        "Claudine Barretto",
+        "Gio Alvarez",
+        "Vandolph"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Kevin Cosme and his family suddenly get to live lavishly when he inherits his uncle's estate.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/jnJFcaFM3gNU4WzGuKz4kBRBOKx.jpg"
     },
     {
       "id": "yt-eATZKINtcjc",
@@ -2659,6 +2850,27 @@
       "channelUrl": "https://www.youtube.com/@VIVAFilms",
       "synopsis": "Neber 2-Geder is a 1996 Philippine comedy film co-written and directed by Ben Feleo. The film stars Andrew E. and Redford White.",
       "restored": false
+    },
+    {
+      "id": "yt-hLHeENt7z_o",
+      "youtubeId": "hLHeENt7z_o",
+      "title": "Milyonaryong Mini",
+      "year": 1996,
+      "runtimeMinutes": 110,
+      "genre": "Romance",
+      "director": "Tony Y. Reyes",
+      "cast": [
+        "Sheryl Cruz",
+        "Manilyn Reynes",
+        "Anjo Yllana",
+        "John Estrada",
+        "Subas Herrero"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Berting and Cosme fake their social status to make the ladies they dreamed of fall in love with them.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/yVSmbkiegaIT2WXyOLP0bKs0l88.jpg"
     },
     {
       "id": "yt-SK5SxAEvAvY",
@@ -2983,6 +3195,22 @@
       "synopsis": "HUKOM .45 (1990) | Eddie Garcia, Maria Isabel Lopez, Lani Lobangco | Filipino Action Drama | 4K FULL MOVIE",
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w500/5MWmDboHlQ1zfvVgCPLtmmgY4XX.jpg"
+    },
+    {
+      "id": "yt-uIQZn3DverQ",
+      "youtubeId": "uIQZn3DverQ",
+      "title": "English 1080p",
+      "year": 1990,
+      "runtimeMinutes": 94,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "MF Records Plus",
+      "channelUrl": "https://www.youtube.com/@MFRecordsPlus",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": false
     },
     {
       "id": "yt-q8EzbgmN3zw",
@@ -3395,6 +3623,24 @@
       "synopsis": "Full-length Tagalog movie hosted on YouTube.",
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w500/nfMwMUqJbYcqAGjEWZoIjanybXc.jpg"
+    },
+    {
+      "id": "yt-UQXYiWOvkQk",
+      "youtubeId": "UQXYiWOvkQk",
+      "title": "Get My Son Dead Or Alive",
+      "year": 1982,
+      "runtimeMinutes": 99,
+      "genre": "Horror",
+      "director": "Pepe Marcos",
+      "cast": [
+        "Eddie Garcia",
+        "Rudy Fernandez",
+        "Vic Vargas"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Get My Son Dead or Alive is a 1982 Filipino action thriller drama film directed by Pepe Marcos. The film stars Eddie Garcia, Rudy Fernandez and Vic Vargas.",
+      "restored": false
     },
     {
       "id": "yt-vdqtYgOLSDw",

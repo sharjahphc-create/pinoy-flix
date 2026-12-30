@@ -16,8 +16,8 @@ export default defineConfig({
         short_name: 'Pinoy Flix',
         description:
           'Installable directory and player for full-length Tagalog movies hosted on official YouTube channels.',
-        theme_color: '#3B5BDB',
-        background_color: '#F5F5F2',
+        theme_color: '#0D0E10',
+        background_color: '#0D0E10',
         display: 'standalone',
         orientation: 'any',
         start_url: '/',

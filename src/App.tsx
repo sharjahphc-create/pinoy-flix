@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Bookmark,
   BookmarkCheck,
   Clock,
   Film,
-  LogIn,
-  LogOut,
   Monitor,
   Moon,
   Play,
-  PlusSquare,
   Search,
-  Shuffle,
+  Settings,
   SlidersHorizontal,
   Sun,
   Trash2,
@@ -30,7 +28,6 @@ import {
   INITIAL_MOVIES,
   ROMANCE_STILL_ART,
   THRILLER_STILL_ART,
-  formatRuntime,
 } from './data/movies';
 import { auth, googleProvider } from './firebase';
 import {
@@ -46,10 +43,12 @@ import {
   type CatalogMeta,
 } from './services/catalogSync';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { HeroCarousel, type HeroSlide } from './components/HeroCarousel';
 import { MovieArtwork } from './components/MovieArtwork';
 import { MovieCard } from './components/MovieCard';
+import { MovieDetailsSheet } from './components/MovieDetailsSheet';
 import { PosterShelf } from './components/PosterShelf';
-import { CatalogSyncPanel } from './components/CatalogSyncPanel';
+import { SettingsView } from './components/SettingsView';
 import { ChannelsView } from './components/ChannelsView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -86,7 +85,7 @@ const NAV_ITEMS = [
     Icon: Bookmark,
   },
   { id: 'history' as const, label: 'History', mobileLabel: 'History', Icon: Clock },
-  { id: 'submit' as const, label: 'Add Title', mobileLabel: 'Add', Icon: PlusSquare },
+  { id: 'settings' as const, label: 'Settings', mobileLabel: 'Settings', Icon: Settings },
 ];
 
 const THEME_OPTIONS = [
@@ -128,10 +127,12 @@ export function App() {
   const [selectedMovieId, setSelectedMovieId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState<MovieGenre>('All');
+  const [selectedActor, setSelectedActor] = useState<string | null>(null);
   const [runtimeFilter, setRuntimeFilter] = useState<RuntimeFilter>('over_1h');
   const [sortOption, setSortOption] = useState<SortOption>('featured');
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [featuredOffset, setFeaturedOffset] = useState(0);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [detailsMovieId, setDetailsMovieId] = useState<string | null>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -418,29 +419,50 @@ export function App() {
   const watchlistSet = useMemo(() => new Set(watchlistIds), [watchlistIds]);
 
   const spotlightPool = useMemo(() => {
-    const withBackdrops = allMovies.filter((m) => Boolean(m.backdropUrl));
-    if (withBackdrops.length > 0) return withBackdrops;
+    const withBoth = allMovies.filter(
+      (m) => Boolean(m.posterUrl) && Boolean(m.backdropUrl),
+    );
+    const highQuality = withBoth.filter((m) => m.restored || m.year >= 2012);
+    if (highQuality.length >= 6) return highQuality;
+    if (withBoth.length > 0) return withBoth;
     const withPosters = allMovies.filter((m) => Boolean(m.posterUrl));
     return withPosters.length > 0 ? withPosters : allMovies;
   }, [allMovies]);
-
-  const featuredMovie = useMemo(() => {
-    if (spotlightPool.length === 0) return allMovies[0];
-    const now = new Date();
-    const startOfYear = new Date(now.getFullYear(), 0, 0);
-    const dayIndex = Math.floor(
-      (now.getTime() - startOfYear.getTime()) / (1000 * 60 * 60 * 24),
-    );
-    const idx = (dayIndex + featuredOffset) % spotlightPool.length;
-    return spotlightPool[idx];
-  }, [spotlightPool, allMovies, featuredOffset]);
 
   const selectedMovie = selectedMovieId
     ? movieById.get(selectedMovieId) ?? null
     : null;
 
+  const detailsMovie = detailsMovieId
+    ? movieById.get(detailsMovieId) ?? null
+    : null;
+
+  const popularActors = useMemo(() => {
+    const counts = new Map<string, { name: string; count: number }>();
+    for (const movie of allMovies) {
+      const seenInMovie = new Set<string>();
+      for (const raw of movie.cast) {
+        const name = raw.trim();
+        if (!name || /featured filipino cast/i.test(name)) continue;
+        const key = name.toLowerCase();
+        if (seenInMovie.has(key)) continue;
+        seenInMovie.add(key);
+        const existing = counts.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          counts.set(key, { name, count: 1 });
+        }
+      }
+    }
+    return [...counts.values()]
+      .filter((item) => item.count >= 3)
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [allMovies]);
+
   const filteredMovies = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const actorLower = selectedActor?.trim().toLowerCase() ?? null;
 
     const list = allMovies.filter((movie) => {
       if (runtimeFilter === 'over_1h' && movie.runtimeMinutes <= 60) {
@@ -450,6 +472,12 @@ export function App() {
         return false;
       }
       if (selectedGenre !== 'All' && movie.genre !== selectedGenre) {
+        return false;
+      }
+      if (
+        actorLower &&
+        !movie.cast.some((actor) => actor.trim().toLowerCase() === actorLower)
+      ) {
         return false;
       }
       if (!q) return true;
@@ -472,7 +500,7 @@ export function App() {
       return [...list].sort((a, b) => a.title.localeCompare(b.title));
     }
     return list;
-  }, [allMovies, searchQuery, selectedGenre, runtimeFilter, sortOption]);
+  }, [allMovies, searchQuery, selectedGenre, selectedActor, runtimeFilter, sortOption]);
 
   const watchlistMovies = useMemo(
     () =>
@@ -494,6 +522,55 @@ export function App() {
             item !== null,
         ),
     [history, movieById],
+  );
+
+  const heroSlides = useMemo<HeroSlide[]>(() => {
+    const slides: HeroSlide[] = [];
+    const seen = new Set<string>();
+
+    const latestContinue = historyItems.find(({ movie }) => {
+      const saved = playbackProgress[movie.id];
+      return (
+        saved &&
+        saved.durationSeconds > 0 &&
+        saved.currentSeconds >= 30 &&
+        saved.currentSeconds / saved.durationSeconds < 0.95
+      );
+    });
+
+    if (latestContinue) {
+      slides.push({
+        movie: latestContinue.movie,
+        progress: playbackProgress[latestContinue.movie.id],
+      });
+      seen.add(latestContinue.movie.id);
+    }
+
+    const now = new Date();
+    const startOfYear = new Date(now.getFullYear(), 0, 0);
+    const dayIndex = Math.floor(
+      (now.getTime() - startOfYear.getTime()) / (1000 * 60 * 60 * 24),
+    );
+
+    if (spotlightPool.length > 0) {
+      for (let i = 0; i < spotlightPool.length && slides.length < 5; i += 1) {
+        const movie = spotlightPool[(dayIndex + i) % spotlightPool.length];
+        if (seen.has(movie.id)) continue;
+        seen.add(movie.id);
+        slides.push({ movie, progress: playbackProgress[movie.id] });
+      }
+    }
+
+    return slides;
+  }, [historyItems, playbackProgress, spotlightPool]);
+
+  const newlyAddedMovies = useMemo(
+    () =>
+      [...allMovies]
+        .filter((m) => Boolean(m.posterUrl))
+        .sort((a, b) => b.year - a.year)
+        .slice(0, 14),
+    [allMovies],
   );
 
   const restoredMovies = useMemo(
@@ -692,7 +769,18 @@ export function App() {
   const handleFilterByChannel = (query: string) => {
     setSelectedMovieId(null);
     setSelectedGenre('All');
+    setSelectedActor(null);
     setSearchQuery(query);
+    setActiveTab('browse');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleFilterByActor = (actorName: string) => {
+    setSelectedMovieId(null);
+    setSelectedGenre('All');
+    setSearchQuery('');
+    setRuntimeFilter('all');
+    setSelectedActor(actorName);
     setActiveTab('browse');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -700,18 +788,21 @@ export function App() {
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedGenre('All');
+    setSelectedActor(null);
     setRuntimeFilter('over_1h');
     setSortOption('featured');
   };
 
   const activeFilterCount =
     (selectedGenre !== 'All' ? 1 : 0) +
+    (selectedActor ? 1 : 0) +
     (runtimeFilter !== 'over_1h' ? 1 : 0) +
     (sortOption !== 'featured' ? 1 : 0);
 
   const showSpotlight =
     activeTab === 'browse' &&
     !selectedMovie &&
+    !selectedActor &&
     searchQuery.trim() === '' &&
     selectedGenre === 'All' &&
     runtimeFilter !== 'over_2h' &&
@@ -722,7 +813,7 @@ export function App() {
       {/* Desktop / Tablet Left Navigation Rail */}
       <aside
         aria-label="Primary navigation"
-        className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:justify-between border-r border-[var(--pf-border)] bg-[var(--pf-surface)] sticky top-0 h-screen p-4"
+        className="pf-landscape-compact-rail hidden md:flex md:w-60 md:shrink-0 md:flex-col md:justify-between border-r border-[var(--pf-border)] bg-[var(--pf-surface)] sticky top-0 h-screen p-4"
       >
         <div className="space-y-6">
           <a
@@ -772,81 +863,28 @@ export function App() {
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-[var(--pf-border)] pt-4">
-          <PWAInstallButton variant="rail" />
-
-          <div
-            role="group"
-            aria-label="Theme preference"
-            className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] p-1"
-          >
-            {THEME_OPTIONS.map(({ value, label, Icon }) => {
-              const active = themePref === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setThemePref(value)}
-                  aria-pressed={active}
-                  title={`${label} theme`}
-                  className={`inline-flex min-h-[36px] items-center justify-center rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                    active
-                      ? 'border border-[var(--pf-border)] bg-[var(--pf-surface)] text-[var(--pf-text-ink)]'
-                      : 'text-[var(--pf-text-muted)] hover:text-[var(--pf-text-ink)]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="sr-only">{label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {authReady && (
-            currentUser ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-2.5 py-2">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-[var(--pf-text-ink)]">
-                    {currentUser.displayName || currentUser.email}
-                  </p>
-                  <p className="truncate text-[10px] text-[var(--pf-text-muted)]">
-                    {isAdmin ? 'Catalog admin' : 'Synced account'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  aria-label="Sign out"
-                  title="Sign out"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--pf-text-muted)] hover:bg-[var(--pf-surface-subtle)] hover:text-[var(--pf-text-ink)]"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => void handleSignIn()}
-                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
-              >
-                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sign in</span>
-              </button>
-            )
-          )}
-
-          <p className="px-1 font-mono-tabular text-[11px] text-[var(--pf-text-muted)]">
+        <div className="border-t border-[var(--pf-border)] pt-4">
+          <p className="px-2 font-mono-tabular text-[11px] text-[var(--pf-text-muted)]">
             {allMovies.length} full films indexed
-            {firestoreMovies.length > 0 ? ' · Cloud' : ''}
           </p>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-8">
+      <div
+        className={`flex min-w-0 flex-1 flex-col ${
+          selectedMovie
+            ? 'pf-watch-root pb-4 md:pb-8'
+            : 'pf-browse-root pb-20 md:pb-8'
+        }`}
+      >
         {/* Compact Mobile Top App Bar */}
-        <header className="sticky top-0 z-30 border-b border-[var(--pf-border)] bg-[var(--pf-surface)]/95 backdrop-blur-md pt-safe md:hidden">
-          <div className="flex h-13 items-center justify-between gap-3 px-4">
+        <header
+          className={`sticky top-0 z-30 border-b border-[var(--pf-border)] bg-[var(--pf-surface)]/95 backdrop-blur-md pt-safe md:hidden ${
+            selectedMovie ? 'pf-landscape-watch-hide' : 'pf-mobile-header-landscape'
+          }`}
+        >
+          <div className="pf-mobile-header-inner px-safe flex items-center justify-between gap-3">
             <a
               href="#browse"
               onClick={(e) => {
@@ -863,6 +901,21 @@ export function App() {
 
             <div className="flex items-center gap-2 shrink-0">
               <PWAInstallButton variant="compact" />
+              {!selectedMovie && activeTab === 'browse' && (
+                <button
+                  type="button"
+                  onClick={() => setMobileSearchOpen((open) => !open)}
+                  aria-label="Toggle search bar"
+                  aria-expanded={mobileSearchOpen || Boolean(searchQuery)}
+                  className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors active:scale-[0.96] ${
+                    mobileSearchOpen || searchQuery
+                      ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
+                      : 'border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-ink)]'
+                  }`}
+                >
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setFilterSheetOpen(true)}
@@ -880,7 +933,11 @@ export function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+        <main
+          className={`px-safe mx-auto w-full max-w-6xl flex-1 sm:px-6 lg:px-8 ${
+            selectedMovie ? 'pf-main-landscape py-3 sm:py-6' : 'py-5 sm:py-7'
+          }`}
+        >
           {selectedMovie ? (
             <PlayerView
               movie={selectedMovie}
@@ -892,6 +949,7 @@ export function App() {
               onProgressUpdate={handleProgressUpdate}
               onToggleSave={handleToggleSave}
               onSelectMovie={handlePlayMovie}
+              onSelectActor={handleFilterByActor}
               onBack={() => setSelectedMovieId(null)}
               onDeleteCustom={
                 selectedMovie.isUserAdded ? handleDeleteCustomMovie : undefined
@@ -901,28 +959,37 @@ export function App() {
             <ChannelsView
               movies={allMovies}
               onFilterByChannel={handleFilterByChannel}
+            />
+          ) : activeTab === 'settings' ? (
+            <SettingsView
+              user={currentUser}
+              authReady={authReady}
+              isAdmin={isAdmin}
+              totalMovies={allMovies.length}
+              firestoreMovieCount={firestoreMovies.length}
+              watchlistCount={watchlistMovies.length}
+              historyCount={historyItems.length}
+              catalogMeta={catalogMeta}
+              isSyncing={isSyncing}
+              syncStatusMessage={syncStatusMessage}
+              syncError={syncError}
+              themePref={themePref}
+              onChangeTheme={setThemePref}
+              onSignIn={() => void handleSignIn()}
+              onSignOut={() => void handleSignOut()}
+              onSyncNow={() => void runCatalogSync('manual')}
               onGoToSubmit={() => handleTabChange('submit')}
-              syncPanel={
-                <CatalogSyncPanel
-                  user={currentUser}
-                  authReady={authReady}
-                  isAdmin={isAdmin}
-                  firestoreMovieCount={firestoreMovies.length}
-                  catalogMeta={catalogMeta}
-                  isSyncing={isSyncing}
-                  syncStatusMessage={syncStatusMessage}
-                  syncError={syncError}
-                  onSignIn={() => void handleSignIn()}
-                  onSignOut={() => void handleSignOut()}
-                  onSyncNow={() => void runCatalogSync('manual')}
-                />
-              }
+              onClearWatchlist={() => setWatchlistIds([])}
+              onClearHistory={() => {
+                setHistory([]);
+                setPlaybackProgress({});
+              }}
             />
           ) : activeTab === 'submit' ? (
             <SubmitMovieView
               existingYoutubeIds={existingYoutubeIds}
               onAddMovie={handleAddMovie}
-              onCancel={() => setActiveTab('browse')}
+              onCancel={() => setActiveTab('settings')}
             />
           ) : activeTab === 'watchlist' ? (
             <section aria-label="Saved Watchlist" className="space-y-6">
@@ -1059,7 +1126,7 @@ export function App() {
                             >
                               <MovieArtwork
                                 youtubeId={movie.youtubeId}
-                                posterUrl={movie.backdropUrl}
+                                posterUrl={movie.backdropUrl ?? movie.posterUrl}
                                 title={movie.title}
                                 fallbackArt={movie.fallbackArt}
                               />
@@ -1150,9 +1217,13 @@ export function App() {
               )}
             </section>
           ) : (
-            <div className="space-y-6">
-              {/* Search & Controls Toolbar */}
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="space-y-5 sm:space-y-6">
+              {/* Search & Controls Toolbar (collapsed by default on mobile to keep hero above fold) */}
+              <div
+                className={`${
+                  mobileSearchOpen || searchQuery ? 'flex' : 'hidden md:flex'
+                } flex-col gap-3 lg:flex-row lg:items-center`}
+              >
                 <div className="relative flex-1">
                   <Search
                     className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--pf-text-muted)]"
@@ -1245,172 +1316,131 @@ export function App() {
                 </p>
               </div>
 
-              {/* Featured Spotlight */}
-              {showSpotlight && featuredMovie && (
-                <section
-                  aria-label="Featured Full Tagalog Film"
-                  className="overflow-hidden rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)]"
-                >
-                  <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
-                    <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
-                      <div>
-                        <p className="text-xs font-semibold text-[var(--pf-accent)]">
-                          Featured Film
-                        </p>
-
-                        <h1 className="font-display mt-2.5 text-3xl font-bold tracking-tight text-balance text-[var(--pf-text-ink)] sm:text-4xl">
-                          {featuredMovie.title}
-                        </h1>
-
-                        <p className="mt-2.5 text-xs text-[var(--pf-text-muted)]">
-                          <span>{featuredMovie.genre}</span>
-                          <span aria-hidden="true"> · </span>
-                          <span className="font-mono-tabular">
-                            {featuredMovie.year}
-                          </span>
-                          <span aria-hidden="true"> · </span>
-                          <span className="font-mono-tabular">
-                            {formatRuntime(featuredMovie.runtimeMinutes)}
-                          </span>
-                          <span aria-hidden="true"> · </span>
-                          <span>{featuredMovie.channelName}</span>
-                        </p>
-
-                        <p className="mt-4 max-w-[58ch] text-sm leading-relaxed text-[var(--pf-text-muted)] sm:text-[15px]">
-                          {featuredMovie.synopsis}
-                        </p>
-                      </div>
-
-                      <div className="mt-6 flex flex-wrap items-center gap-3 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => handlePlayMovie(featuredMovie)}
-                          className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--pf-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)] active:scale-[0.98]"
-                        >
-                          <Play
-                            className="h-4 w-4 fill-current"
-                            aria-hidden="true"
-                          />
-                          <span>Watch Movie</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleToggleSave(featuredMovie.id)}
-                          className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--pf-text-ink)] transition-colors hover:bg-[var(--pf-surface-subtle)] active:scale-[0.98]"
-                        >
-                          {watchlistSet.has(featuredMovie.id) ? (
-                            <>
-                              <BookmarkCheck
-                                className="h-4 w-4 text-[var(--pf-accent)]"
-                                aria-hidden="true"
-                              />
-                              <span>Saved</span>
-                            </>
-                          ) : (
-                            <>
-                              <Bookmark className="h-4 w-4" aria-hidden="true" />
-                              <span>Save</span>
-                            </>
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setFeaturedOffset((n) => n + 1)}
-                          aria-label="Show another featured movie"
-                          className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--pf-text-ink)] transition-colors hover:bg-[var(--pf-surface-subtle)] active:scale-[0.98]"
-                        >
-                          <Shuffle className="h-4 w-4" aria-hidden="true" />
-                          <span>Next</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handlePlayMovie(featuredMovie)}
-                      aria-label={`Watch ${featuredMovie.title}`}
-                      className="relative aspect-video min-h-[200px] w-full overflow-hidden border-t border-[var(--pf-border)] bg-[var(--pf-surface-subtle)] lg:aspect-auto lg:col-span-6 lg:border-t-0 lg:border-l"
-                    >
-                      <MovieArtwork
-                        youtubeId={featuredMovie.youtubeId}
-                        posterUrl={featuredMovie.backdropUrl}
-                        title={featuredMovie.title}
-                        fallbackArt={featuredMovie.fallbackArt}
-                        className="transition-transform duration-200 hover:scale-[1.02]"
-                      />
-                    </button>
-                  </div>
-                </section>
+              {/* Centered-Poster Hero Carousel */}
+              {showSpotlight && heroSlides.length > 0 && (
+                <HeroCarousel
+                  slides={heroSlides}
+                  watchlistSet={watchlistSet}
+                  onPlay={handlePlayMovie}
+                  onShowDetails={(movie) => setDetailsMovieId(movie.id)}
+                  onToggleSave={handleToggleSave}
+                />
               )}
 
               {/* Continue Watching Rail */}
               {showSpotlight && historyItems.length > 0 && (
                 <section aria-label="Continue watching" className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-display text-lg font-semibold text-[var(--pf-text-ink)]">
+                    <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--pf-text-ink)] sm:text-xl">
                       Continue Watching
                     </h2>
                     <button
                       type="button"
                       onClick={() => handleTabChange('history')}
-                      className="min-h-[40px] px-2 text-xs font-medium text-[var(--pf-accent)] hover:underline"
+                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-[var(--pf-accent)] hover:underline"
                     >
-                      View all
+                      <span>History</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
-                  <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
-                    {historyItems.slice(0, 6).map(({ movie }) => {
+                  <div className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-1 sm:gap-4">
+                    {historyItems.slice(0, 8).map(({ movie }) => {
                       const saved = playbackProgress[movie.id];
                       const progressPct =
-                        saved && saved.durationSeconds > 0
+                        saved && saved.durationSeconds > 0 && saved.currentSeconds >= 30
                           ? Math.min(
-                              100,
+                              99,
                               Math.max(
-                                0,
-                                (saved.currentSeconds / saved.durationSeconds) *
-                                  100,
+                                1,
+                                Math.round(
+                                  (saved.currentSeconds / saved.durationSeconds) *
+                                    100,
+                                ),
                               ),
                             )
                           : 0;
                       return (
-                        <button
+                        <div
                           key={movie.id}
-                          type="button"
-                          onClick={() => handlePlayMovie(movie)}
-                          className="group w-56 shrink-0 overflow-hidden rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] text-left transition-colors hover:border-[var(--pf-accent)] active:scale-[0.98]"
+                          className="w-[134px] shrink-0 snap-start sm:w-[162px] lg:w-[176px]"
                         >
-                          <div className="relative aspect-video w-full overflow-hidden bg-[var(--pf-surface-subtle)]">
-                            <MovieArtwork
-                              youtubeId={movie.youtubeId}
-                              posterUrl={movie.backdropUrl}
-                              title={movie.title}
-                              fallbackArt={movie.fallbackArt}
-                              className="transition-transform duration-200 group-hover:scale-[1.03]"
-                            />
-                            {progressPct > 0 && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute right-0 bottom-0 left-0 h-1 bg-black/50"
-                              >
-                                <span
-                                  className="block h-full bg-[var(--pf-accent)]"
-                                  style={{ width: `${progressPct}%` }}
-                                />
-                              </span>
-                            )}
-                          </div>
-                          <div className="p-3">
-                            <p className="truncate text-sm font-semibold text-[var(--pf-text-ink)]">
-                              {movie.title}
-                            </p>
-                            <p className="mt-0.5 font-mono-tabular text-[11px] text-[var(--pf-text-muted)]">
-                              {saved && saved.currentSeconds >= 30
-                                ? `${formatTimestamp(saved.currentSeconds)}${saved.durationSeconds > 0 ? ` / ${formatTimestamp(saved.durationSeconds)}` : ''}`
-                                : `${movie.year} · ${formatRuntime(movie.runtimeMinutes)}`}
-                            </p>
-                          </div>
+                          <MovieCard
+                            movie={movie}
+                            isSaved={watchlistSet.has(movie.id)}
+                            progressPercent={progressPct}
+                            subtitle={
+                              progressPct > 0
+                                ? `${progressPct}% watched`
+                                : 'Resume'
+                            }
+                            onPlay={handlePlayMovie}
+                            onToggleSave={handleToggleSave}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* Newly Added Shelf */}
+              {showSpotlight && newlyAddedMovies.length > 0 && (
+                <PosterShelf
+                  title="Newly Added"
+                  subtitle="Latest full-length releases in the catalog"
+                  movies={newlyAddedMovies}
+                  watchlistSet={watchlistSet}
+                  showStudioLabel={true}
+                  onPlay={handlePlayMovie}
+                  onToggleSave={handleToggleSave}
+                  onSeeAll={() => {
+                    setSortOption('newest');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              )}
+
+              {/* Browse by Star Shelf */}
+              {showSpotlight && popularActors.length > 0 && (
+                <section aria-label="Browse by star" className="space-y-3">
+                  <div className="flex items-end justify-between gap-2">
+                    <div>
+                      <h2 className="font-display text-lg font-semibold text-[var(--pf-text-ink)]">
+                        Browse by Star
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[var(--pf-text-muted)]">
+                        Tap a Filipino actor to see all their full movies
+                      </p>
+                    </div>
+                  </div>
+                  <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
+                    {popularActors.map(({ name, count }) => {
+                      const parts = name.replace(/\./g, '').split(/\s+/).filter(Boolean);
+                      const initials =
+                        parts.length >= 2
+                          ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+                          : (parts[0]?.slice(0, 2) ?? 'PF').toUpperCase();
+                      return (
+                        <button
+                          key={name}
+                          type="button"
+                          onClick={() => handleFilterByActor(name)}
+                          className="group flex min-h-[60px] min-w-[152px] shrink-0 snap-start items-center gap-3 rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--pf-accent)] active:scale-[0.98]"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--pf-surface-subtle)] text-xs font-semibold text-[var(--pf-text-ink)] transition-colors group-hover:bg-[var(--pf-accent)] group-hover:text-[var(--pf-accent-contrast)]"
+                          >
+                            {initials}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-xs font-semibold text-[var(--pf-text-ink)] sm:text-sm">
+                              {name}
+                            </span>
+                            <span className="mt-0.5 block font-mono-tabular text-[11px] text-[var(--pf-text-muted)]">
+                              {count} {count === 1 ? 'film' : 'films'}
+                            </span>
+                          </span>
                         </button>
                       );
                     })}
@@ -1456,10 +1486,29 @@ export function App() {
 
               {/* Movie Grid */}
               <section aria-label="Tagalog Movie Directory" className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-lg font-semibold text-[var(--pf-text-ink)] sm:text-xl">
-                    {selectedGenre === 'All' ? 'Full Catalog' : `${selectedGenre} Films`}
-                  </h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <h2 className="font-display text-lg font-semibold text-[var(--pf-text-ink)] sm:text-xl">
+                      {selectedActor
+                        ? `Starring ${selectedActor}`
+                        : selectedGenre === 'All'
+                          ? 'Full Catalog'
+                          : `${selectedGenre} Films`}
+                    </h2>
+                    {selectedActor && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedActor(null);
+                          setRuntimeFilter('over_1h');
+                        }}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3 py-1 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Clear</span>
+                      </button>
+                    )}
+                  </div>
                   <p className="font-mono-tabular text-xs text-[var(--pf-text-muted)] sm:hidden">
                     {filteredMovies.length} films
                   </p>
@@ -1513,7 +1562,11 @@ export function App() {
           )}
         </main>
 
-        <footer className="mx-auto mt-8 w-full max-w-6xl border-t border-[var(--pf-border)] px-4 py-6 text-xs text-[var(--pf-text-muted)] sm:px-6 lg:px-8">
+        <footer
+          className={`px-safe mx-auto mt-8 w-full max-w-6xl border-t border-[var(--pf-border)] py-6 text-xs text-[var(--pf-text-muted)] sm:px-6 lg:px-8 ${
+            selectedMovie ? 'pf-landscape-watch-hide' : ''
+          }`}
+        >
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
             <p>
               Pinoy Flix · Curated catalog of full-length Tagalog cinema from
@@ -1649,38 +1702,63 @@ export function App() {
         </div>
       )}
 
-      {/* Mobile Fixed Bottom Navigation Bar */}
-      <nav
-        aria-label="Mobile navigation"
-        className="fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--pf-border)] bg-[var(--pf-surface)]/95 backdrop-blur-md pb-safe md:hidden"
-      >
-        <div className="grid h-16 grid-cols-5 items-center">
-          {NAV_ITEMS.map(({ id, mobileLabel, Icon }) => {
-            const active = activeTab === id && !selectedMovie;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleTabChange(id)}
-                className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium tracking-tight transition-colors active:scale-[0.95] ${
-                  active
-                    ? 'text-[var(--pf-accent)]'
-                    : 'text-[var(--pf-text-muted)] hover:text-[var(--pf-text-ink)]'
-                }`}
-              >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--pf-accent)]"
-                  />
-                )}
-                <Icon className="h-5 w-5" aria-hidden="true" />
-                <span>{mobileLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Mobile Fixed Bottom Navigation Bar (hidden while watching a movie) */}
+      {!selectedMovie && (
+        <nav
+          aria-label="Mobile navigation"
+          className="pf-bottom-nav-landscape fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--pf-border)] bg-[var(--pf-surface)]/95 backdrop-blur-md pb-safe md:hidden"
+        >
+          <div className="pf-bottom-nav-inner px-safe grid grid-cols-5 items-center">
+            {NAV_ITEMS.map(({ id, mobileLabel, Icon }) => {
+              const active = activeTab === id && !selectedMovie;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleTabChange(id)}
+                  className={`pf-bottom-nav-btn relative flex min-h-[48px] flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium tracking-tight transition-colors active:scale-[0.95] ${
+                    active
+                      ? 'text-[var(--pf-accent)]'
+                      : 'text-[var(--pf-text-muted)] hover:text-[var(--pf-text-ink)]'
+                  }`}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--pf-accent)]"
+                    />
+                  )}
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>{mobileLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+
+      {detailsMovie && (
+        <MovieDetailsSheet
+          movie={detailsMovie}
+          isSaved={watchlistSet.has(detailsMovie.id)}
+          progressPercent={(() => {
+            const saved = playbackProgress[detailsMovie.id];
+            return saved && saved.durationSeconds > 0 && saved.currentSeconds >= 30
+              ? Math.min(
+                  99,
+                  Math.max(
+                    1,
+                    Math.round((saved.currentSeconds / saved.durationSeconds) * 100),
+                  ),
+                )
+              : 0;
+          })()}
+          onPlay={handlePlayMovie}
+          onToggleSave={handleToggleSave}
+          onSelectActor={handleFilterByActor}
+          onClose={() => setDetailsMovieId(null)}
+        />
+      )}
 
       <OfflineIndicator />
     </div>

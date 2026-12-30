@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { ExternalLink, Filter, PlusSquare, Tv } from 'lucide-react';
+import { ExternalLink, Filter, Tv } from 'lucide-react';
 import {
   CHANNEL_CATEGORY_LABELS,
   OFFICIAL_YOUTUBE_CHANNELS,
@@ -9,8 +8,6 @@ import type { ChannelCategory, TagalogMovie } from '../types/movie';
 interface ChannelsViewProps {
   movies: TagalogMovie[];
   onFilterByChannel: (query: string) => void;
-  onGoToSubmit: () => void;
-  syncPanel?: ReactNode;
 }
 
 const CATEGORY_ORDER: ChannelCategory[] = ['studio', 'network', 'indie'];
@@ -28,33 +25,18 @@ function countMoviesForChannel(
 export function ChannelsView({
   movies,
   onFilterByChannel,
-  onGoToSubmit,
-  syncPanel,
 }: ChannelsViewProps) {
   return (
     <section aria-label="Official Studios" className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--pf-border)] pb-5">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--pf-text-ink)] sm:text-3xl">
-            Official Studios
-          </h1>
-          <p className="mt-1 max-w-[68ch] text-sm text-[var(--pf-text-muted)]">
-            Browse full-length Filipino cinema by major studio, broadcast network,
-            and independent archive.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onGoToSubmit}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--pf-accent)] px-4 py-2 text-xs font-semibold text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)]"
-        >
-          <PlusSquare className="h-4 w-4" aria-hidden="true" />
-          <span>Add Title</span>
-        </button>
+      <div className="border-b border-[var(--pf-border)] pb-5">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--pf-text-ink)] sm:text-3xl">
+          Official Studios
+        </h1>
+        <p className="mt-1 max-w-[68ch] text-sm text-[var(--pf-text-muted)]">
+          Browse full-length Filipino cinema by major studio, broadcast network,
+          and independent archive.
+        </p>
       </div>
-
-      {syncPanel}
 
       {CATEGORY_ORDER.map((category) => {
         const meta = CHANNEL_CATEGORY_LABELS[category];

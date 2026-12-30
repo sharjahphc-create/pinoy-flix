@@ -9,10 +9,14 @@ import {
   ExternalLink,
   FastForward,
   Info,
+  Pause,
   Play,
   RotateCcw,
   ShieldCheck,
+  SkipForward,
   Trash2,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   formatRuntime,
@@ -34,6 +38,11 @@ interface YouTubePlayerInstance {
   getDuration?: () => number;
   getPlayerState?: () => number;
   seekTo?: (seconds: number, allowSeekAhead: boolean) => void;
+  playVideo?: () => void;
+  pauseVideo?: () => void;
+  mute?: () => void;
+  unMute?: () => void;
+  isMuted?: () => boolean;
   destroy?: () => void;
 }
 
@@ -101,6 +110,7 @@ interface PlayerViewProps {
   ) => void;
   onToggleSave: (movieId: string) => void;
   onSelectMovie: (movie: TagalogMovie) => void;
+  onSelectActor?: (actor: string) => void;
   onBack: () => void;
   onDeleteCustom?: (movieId: string) => void;
 }
@@ -113,6 +123,7 @@ export function PlayerView({
   onProgressUpdate,
   onToggleSave,
   onSelectMovie,
+  onSelectActor,
   onBack,
   onDeleteCustom,
 }: PlayerViewProps) {
@@ -129,6 +140,13 @@ export function PlayerView({
     'loading',
   );
   const [lastSkippedLabel, setLastSkippedLabel] = useState<string | null>(null);
+  const [playerReady, setPlayerReady] = useState<boolean>(false);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isMuted, setIsMuted] = useState<boolean>(false);
+  const [currentTimeSec, setCurrentTimeSec] = useState<number>(0);
+  const [durationSec, setDurationSec] = useState<number>(
+    Math.max(movie.runtimeMinutes * 60, 0),
+  );
   const [resumeNoticeSeconds, setResumeNoticeSeconds] = useState<number | null>(
     savedProgressSeconds >= 30 ? savedProgressSeconds : null,
   );
@@ -147,12 +165,18 @@ export function PlayerView({
   sbEnabledRef.current = sponsorBlockEnabled;
   onProgressUpdateRef.current = onProgressUpdate;
 
-  const embedUrl = getYouTubeEmbedUrl(movie.youtubeId);
+  const baseEmbedUrl = getYouTubeEmbedUrl(movie.youtubeId);
+  const embedUrl = `${baseEmbedUrl}${baseEmbedUrl.includes('?') ? '&' : '?'}autoplay=1`;
   const watchUrl = getYouTubeWatchUrl(movie.youtubeId);
 
   useEffect(() => {
     hasResumedRef.current = false;
     savedSecondsRef.current = savedProgressSeconds;
+    setPlayerReady(false);
+    setIsPlaying(false);
+    setIsMuted(false);
+    setCurrentTimeSec(savedProgressSeconds >= 30 ? savedProgressSeconds : 0);
+    setDurationSec(Math.max(movie.runtimeMinutes * 60, 0));
     setResumeNoticeSeconds(
       savedProgressSeconds >= 30 ? savedProgressSeconds : null,
     );
@@ -185,14 +209,23 @@ export function PlayerView({
     let cancelled = false;
     let pollTimer: number | null = null;
     let lastSavedAt = 0;
+    const readyFallbackTimer = window.setTimeout(() => {
+      if (!cancelled) setPlayerReady(true);
+    }, 3000);
 
     const recordProgress = (force = false) => {
       const player = playerRef.current;
       if (!player) return;
       const now = Date.now();
-      if (!force && now - lastSavedAt < 4000) return;
       const cur = player.getCurrentTime?.();
       const dur = player.getDuration?.();
+      if (typeof cur === 'number' && Number.isFinite(cur) && cur >= 0) {
+        setCurrentTimeSec(cur);
+      }
+      if (typeof dur === 'number' && Number.isFinite(dur) && dur > 0) {
+        setDurationSec(dur);
+      }
+      if (!force && now - lastSavedAt < 4000) return;
       if (
         typeof cur === 'number' &&
         typeof dur === 'number' &&
@@ -212,6 +245,10 @@ export function PlayerView({
         const player = playerRef.current;
         if (!player) return;
         recordProgress(false);
+
+        if (typeof player.isMuted === 'function') {
+          setIsMuted(Boolean(player.isMuted()));
+        }
 
         if (!sbEnabledRef.current) return;
         const currentTime = player.getCurrentTime?.();
@@ -245,18 +282,25 @@ export function PlayerView({
         events: {
           onReady: () => {
             if (cancelled) return;
+            window.clearTimeout(readyFallbackTimer);
+            setPlayerReady(true);
+            const dur = playerRef.current?.getDuration?.() ?? 0;
+            if (dur > 0) setDurationSec(dur);
             if (!hasResumedRef.current && savedSecondsRef.current >= 30) {
-              const dur = playerRef.current?.getDuration?.() ?? 0;
               if (!dur || savedSecondsRef.current < dur * 0.92) {
                 playerRef.current?.seekTo?.(savedSecondsRef.current, true);
                 hasResumedRef.current = true;
               }
             }
+            playerRef.current?.playVideo?.();
             startPolling();
           },
           onStateChange: (event) => {
             if (cancelled) return;
-            if (event.data === (YT.PlayerState?.PLAYING ?? 1)) {
+            const playing = event.data === (YT.PlayerState?.PLAYING ?? 1);
+            setIsPlaying(playing);
+            if (playing) {
+              setPlayerReady(true);
               startPolling();
             } else {
               recordProgress(true);
@@ -269,6 +313,7 @@ export function PlayerView({
     return () => {
       recordProgress(true);
       cancelled = true;
+      window.clearTimeout(readyFallbackTimer);
       if (pollTimer !== null) {
         window.clearInterval(pollTimer);
       }
@@ -281,8 +326,46 @@ export function PlayerView({
     };
   }, [iframeDomId, movie.id]);
 
+  const handleTogglePlay = () => {
+    const player = playerRef.current;
+    if (!player) return;
+    if (isPlaying) {
+      player.pauseVideo?.();
+      setIsPlaying(false);
+    } else {
+      player.playVideo?.();
+      setIsPlaying(true);
+    }
+  };
+
+  const handleSeekRelative = (deltaSeconds: number) => {
+    const player = playerRef.current;
+    if (!player) return;
+    const base = player.getCurrentTime?.() ?? currentTimeSec;
+    const dur = player.getDuration?.() ?? durationSec;
+    const target = Math.max(0, dur > 0 ? Math.min(dur - 1, base + deltaSeconds) : base + deltaSeconds);
+    player.seekTo?.(target, true);
+    setCurrentTimeSec(target);
+  };
+
+  const handleToggleMute = () => {
+    const player = playerRef.current;
+    if (!player) return;
+    if (isMuted) {
+      player.unMute?.();
+      setIsMuted(false);
+    } else {
+      player.mute?.();
+      setIsMuted(true);
+    }
+  };
+
   const handleStartOver = () => {
+    hasResumedRef.current = true;
+    savedSecondsRef.current = 0;
     playerRef.current?.seekTo?.(0, true);
+    playerRef.current?.playVideo?.();
+    setCurrentTimeSec(0);
     onProgressUpdate(movie.id, 0, Math.max(movie.runtimeMinutes * 60, 1));
     setResumeNoticeSeconds(null);
   };
@@ -296,22 +379,25 @@ export function PlayerView({
   };
 
   return (
-    <section aria-label={`Now watching ${movie.title}`} className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section
+      aria-label={`Now watching ${movie.title}`}
+      className="pf-player-section flex flex-col gap-4 sm:gap-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2 text-sm font-medium text-[var(--pf-text-ink)] transition-colors hover:bg-[var(--pf-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)]"
+          className="pf-player-toolbar-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2 text-sm font-medium text-[var(--pf-text-ink)] transition-colors hover:bg-[var(--pf-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={() => onToggleSave(movie.id)}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)] ${
+            className={`pf-player-toolbar-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)] ${
               isSaved
                 ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
                 : 'border-[var(--pf-border)] bg-[var(--pf-surface)] text-[var(--pf-text-ink)] hover:bg-[var(--pf-surface-subtle)]'
@@ -329,7 +415,7 @@ export function PlayerView({
             type="button"
             onClick={() => setShowDetails((prev) => !prev)}
             aria-pressed={showDetails}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)] ${
+            className={`pf-player-toolbar-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)] ${
               showDetails
                 ? 'border-[var(--pf-accent)] bg-[var(--pf-surface-subtle)] text-[var(--pf-accent)]'
                 : 'border-[var(--pf-border)] bg-[var(--pf-surface)] text-[var(--pf-text-ink)] hover:bg-[var(--pf-surface-subtle)]'
@@ -356,10 +442,14 @@ export function PlayerView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className={`space-y-6 ${showDetails ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+        <div
+          className={`pf-player-section flex flex-col gap-3 sm:gap-5 ${
+            showDetails ? 'lg:col-span-8' : 'lg:col-span-12'
+          }`}
+        >
           <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-black p-0 sm:p-1.5">
-            <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+            <div className="pf-player-frame relative aspect-video w-full overflow-hidden rounded-xl bg-black">
               <iframe
                 id={iframeDomId}
                 key={movie.youtubeId}
@@ -370,7 +460,123 @@ export function PlayerView({
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
+              {!playerReady && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-black"
+                >
+                  <MovieArtwork
+                    youtubeId={movie.youtubeId}
+                    posterUrl={movie.backdropUrl ?? movie.posterUrl}
+                    title={movie.title}
+                    fallbackArt={movie.fallbackArt}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 flex flex-col justify-end bg-black/50 p-5 sm:p-8">
+                    <p className="text-xs font-medium text-neutral-200">
+                      <span>{movie.genre}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span className="font-mono-tabular">{movie.year}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span className="font-mono-tabular">
+                        {formatRuntime(movie.runtimeMinutes)}
+                      </span>
+                    </p>
+                    <p className="font-display mt-1 text-xl font-bold text-white sm:text-3xl">
+                      {movie.title}
+                    </p>
+                    <p className="mt-2 text-xs text-neutral-300">
+                      {savedProgressSeconds >= 30
+                        ? `Resuming from ${formatTimestamp(savedProgressSeconds)}...`
+                        : 'Starting movie...'}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
+          </div>
+
+          <div
+            aria-label="Playback controls"
+            className="pf-player-controls flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--pf-border)] bg-[var(--pf-surface)] px-3 py-2.5 sm:gap-3 sm:px-4"
+          >
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={handleTogglePlay}
+                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--pf-accent)] px-3.5 py-2 text-xs font-semibold text-[var(--pf-accent-contrast)] transition-colors hover:bg-[var(--pf-accent-hover)]"
+                >
+                  {isPlaying ? (
+                    <Pause className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {isPlaying ? 'Pause' : 'Play'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSeekRelative(-10)}
+                  aria-label="Back 10 seconds"
+                  className="inline-flex min-h-[42px] items-center rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 font-mono-tabular text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                >
+                  −10s
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSeekRelative(10)}
+                  aria-label="Forward 10 seconds"
+                  className="inline-flex min-h-[42px] items-center rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 font-mono-tabular text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                >
+                  +10s
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleMute}
+                  aria-label={isMuted ? 'Unmute' : 'Mute'}
+                  className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                >
+                  {isMuted ? (
+                    <VolumeX className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+
+                <span className="ml-1 font-mono-tabular text-xs text-[var(--pf-text-muted)]">
+                  {formatTimestamp(currentTimeSec)}
+                  {durationSec > 0 ? ` / ${formatTimestamp(durationSec)}` : ''}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {currentTimeSec >= 10 && (
+                  <button
+                    type="button"
+                    onClick={handleStartOver}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Start Over</span>
+                  </button>
+                )}
+
+                {relatedMovies[0] && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectMovie(relatedMovies[0])}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 text-xs font-medium text-[var(--pf-text-ink)] transition-colors hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                  >
+                    <span>Next Film</span>
+                    <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
           </div>
 
           {resumeNoticeSeconds !== null && (
@@ -493,7 +699,27 @@ export function PlayerView({
               <div>
                 <dt className="text-xs text-[var(--pf-text-muted)]">Cast</dt>
                 <dd className="mt-1 text-[var(--pf-text-ink)]">
-                  {movie.cast.join(', ')}
+                  {movie.cast.map((actor, index) => {
+                    const isPlaceholder = /featured filipino cast/i.test(actor);
+                    return (
+                      <span key={`${actor}-${index}`}>
+                        {onSelectActor && !isPlaceholder ? (
+                          <button
+                            type="button"
+                            onClick={() => onSelectActor(actor)}
+                            className="font-medium text-[var(--pf-accent)] hover:underline"
+                          >
+                            {actor}
+                          </button>
+                        ) : (
+                          <span>{actor}</span>
+                        )}
+                        {index < movie.cast.length - 1 && (
+                          <span aria-hidden="true">, </span>
+                        )}
+                      </span>
+                    );
+                  })}
                 </dd>
               </div>
             </dl>

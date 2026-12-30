@@ -8,8 +8,8 @@
   --pf-border: #E4E4DF;
   --pf-text-muted: #6B6B66;
   --pf-text-ink: #1A1A1A;
-  --pf-accent: #3B5BDB;
-  --pf-accent-hover: #2F4BC4;
+  --pf-accent: #9A6700;
+  --pf-accent-hover: #7D5300;
   --pf-accent-contrast: #FFFFFF;
   --pf-success: #2F9E6B;
   --pf-warning: #E8A317;
@@ -17,14 +17,14 @@
 }
 
 .dark {
-  --pf-canvas: #141413;
-  --pf-surface: #1C1C1A;
-  --pf-surface-subtle: #242421;
-  --pf-border: #2E2E2B;
-  --pf-text-muted: #A3A39D;
-  --pf-text-ink: #F2F2EE;
-  --pf-accent: #7C93F0;
-  --pf-accent-hover: #93A6F4;
+  --pf-canvas: #0D0E10;
+  --pf-surface: #16181C;
+  --pf-surface-subtle: #1F2228;
+  --pf-border: #262A32;
+  --pf-text-muted: #9CA3AF;
+  --pf-text-ink: #F5F5F2;
+  --pf-accent: #F5C451;
+  --pf-accent-hover: #FFD166;
   --pf-accent-contrast: #141413;
   --pf-success: #4CC38A;
   --pf-warning: #F2B73D;
@@ -62,6 +62,88 @@
 
 .pt-safe {
   padding-top: env(safe-area-inset-top);
+}
+
+.px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.pf-mobile-header-inner {
+  height: 3.25rem;
+}
+
+.pf-bottom-nav-inner {
+  height: 4rem;
+}
+
+.pf-bottom-nav-btn {
+  touch-action: manipulation;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .pf-landscape-watch-hide,
+  .pf-landscape-compact-rail {
+    display: none !important;
+  }
+
+  .pf-mobile-header-landscape {
+    display: block !important;
+  }
+
+  .pf-mobile-header-inner {
+    height: 2.75rem;
+  }
+
+  .pf-bottom-nav-landscape {
+    display: block !important;
+  }
+
+  .pf-bottom-nav-inner {
+    height: 3rem;
+  }
+
+  .pf-bottom-nav-btn {
+    flex-direction: row !important;
+    gap: 0.375rem !important;
+    min-height: 40px !important;
+    font-size: 0.75rem !important;
+  }
+
+  .pf-main-landscape {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .pf-watch-root {
+    padding-bottom: 0.5rem !important;
+  }
+
+  .pf-browse-root {
+    padding-bottom: 4.5rem !important;
+  }
+
+  .pf-player-section {
+    gap: 0.5rem !important;
+  }
+
+  .pf-player-frame {
+    width: min(100%, calc((100dvh - 7.5rem) * 16 / 9)) !important;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .pf-player-controls {
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+  }
+
+  .pf-player-toolbar-btn {
+    min-height: 38px !important;
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+  }
 }
 
 .no-scrollbar {

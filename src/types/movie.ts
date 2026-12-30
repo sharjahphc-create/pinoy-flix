@@ -15,6 +15,7 @@ export type ActiveTab =
   | 'channels'
   | 'watchlist'
   | 'history'
+  | 'settings'
   | 'submit';
 
 export type ThemePreference = 'system' | 'light' | 'dark';

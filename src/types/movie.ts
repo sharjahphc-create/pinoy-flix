@@ -8,6 +8,8 @@ export type MovieGenre =
 
 export type SortOption = 'featured' | 'newest' | 'oldest' | 'title';
 
+export type RuntimeFilter = 'over_1h' | 'over_2h' | 'all';
+
 export type ActiveTab = 'browse' | 'watchlist' | 'history' | 'submit';
 
 export type ThemePreference = 'system' | 'light' | 'dark';

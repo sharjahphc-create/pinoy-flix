@@ -14,8 +14,11 @@ import {
   X,
 } from 'lucide-react';
 import {
+  DRAMA_STILL_ART,
   HERO_BANNER_ART,
   INITIAL_MOVIES,
+  ROMANCE_STILL_ART,
+  THRILLER_STILL_ART,
   formatRuntime,
 } from './data/movies';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -25,6 +28,7 @@ import { SubmitMovieView } from './components/SubmitMovieView';
 import type {
   ActiveTab,
   MovieGenre,
+  RuntimeFilter,
   SortOption,
   TagalogMovie,
   ThemePreference,
@@ -62,6 +66,7 @@ export function App() {
   const [selectedMovieId, setSelectedMovieId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState<MovieGenre>('All');
+  const [runtimeFilter, setRuntimeFilter] = useState<RuntimeFilter>('over_1h');
   const [sortOption, setSortOption] = useState<SortOption>('featured');
 
   useEffect(() => {
@@ -79,10 +84,74 @@ export function App() {
     return () => media.removeEventListener('change', applyTheme);
   }, [themePref]);
 
-  const allMovies = useMemo(
-    () => [...customMovies, ...INITIAL_MOVIES],
-    [customMovies],
-  );
+  const [cachedMovies, setCachedMovies] = useState<TagalogMovie[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/movies-cache.json', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { movies?: Array<Partial<TagalogMovie>> } | null) => {
+        if (!payload?.movies || !Array.isArray(payload.movies)) return;
+        const normalized: TagalogMovie[] = payload.movies
+          .filter(
+            (m): m is Partial<TagalogMovie> & { youtubeId: string; title: string } =>
+              typeof m.youtubeId === 'string' && typeof m.title === 'string',
+          )
+          .map((m) => {
+            const genre =
+              m.genre === 'Romance' ||
+              m.genre === 'Drama' ||
+              m.genre === 'Comedy' ||
+              m.genre === 'Action' ||
+              m.genre === 'Horror'
+                ? m.genre
+                : 'Drama';
+            const fallbackArt =
+              genre === 'Romance'
+                ? ROMANCE_STILL_ART
+                : genre === 'Horror'
+                  ? THRILLER_STILL_ART
+                  : genre === 'Drama'
+                    ? DRAMA_STILL_ART
+                    : HERO_BANNER_ART;
+            return {
+              id: m.id || `yt-${m.youtubeId}`,
+              youtubeId: m.youtubeId,
+              title: m.title,
+              year: typeof m.year === 'number' ? m.year : new Date().getFullYear(),
+              runtimeMinutes:
+                typeof m.runtimeMinutes === 'number' && m.runtimeMinutes > 0
+                  ? m.runtimeMinutes
+                  : 100,
+              genre,
+              director: m.director || 'Independent Release',
+              cast: Array.isArray(m.cast) && m.cast.length > 0 ? m.cast : ['Featured Filipino Cast'],
+              channelName: m.channelName || 'YouTube',
+              channelUrl:
+                m.channelUrl || `https://www.youtube.com/watch?v=${m.youtubeId}`,
+              synopsis: m.synopsis || 'Full-length Tagalog movie hosted on YouTube.',
+              restored: Boolean(m.restored),
+              fallbackArt,
+            };
+          });
+        setCachedMovies(normalized);
+      })
+      .catch(() => {
+        // Keep bundled INITIAL_MOVIES if cache file is absent or aborted
+      });
+    return () => controller.abort();
+  }, []);
+
+  const allMovies = useMemo(() => {
+    const seenIds = new Set<string>();
+    const combined: TagalogMovie[] = [];
+    for (const movie of [...customMovies, ...INITIAL_MOVIES, ...cachedMovies]) {
+      if (seenIds.has(movie.youtubeId)) continue;
+      seenIds.add(movie.youtubeId);
+      combined.push(movie);
+    }
+    return combined;
+  }, [customMovies, cachedMovies]);
 
   const movieById = useMemo(() => {
     const map = new Map<string, TagalogMovie>();
@@ -112,6 +181,12 @@ export function App() {
     const q = searchQuery.trim().toLowerCase();
 
     const list = allMovies.filter((movie) => {
+      if (runtimeFilter === 'over_1h' && movie.runtimeMinutes <= 60) {
+        return false;
+      }
+      if (runtimeFilter === 'over_2h' && movie.runtimeMinutes <= 120) {
+        return false;
+      }
       if (selectedGenre !== 'All' && movie.genre !== selectedGenre) {
         return false;
       }
@@ -135,7 +210,7 @@ export function App() {
       return [...list].sort((a, b) => a.title.localeCompare(b.title));
     }
     return list;
-  }, [allMovies, searchQuery, selectedGenre, sortOption]);
+  }, [allMovies, searchQuery, selectedGenre, runtimeFilter, sortOption]);
 
   const watchlistMovies = useMemo(
     () =>
@@ -215,6 +290,7 @@ export function App() {
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedGenre('All');
+    setRuntimeFilter('all');
     setSortOption('featured');
   };
 
@@ -223,6 +299,7 @@ export function App() {
     !selectedMovie &&
     searchQuery.trim() === '' &&
     selectedGenre === 'All' &&
+    runtimeFilter !== 'over_2h' &&
     sortOption === 'featured';
 
   return (
@@ -597,6 +674,20 @@ export function App() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
+                    <label htmlFor="runtime-select" className="sr-only">
+                      Filter by runtime
+                    </label>
+                    <select
+                      id="runtime-select"
+                      value={runtimeFilter}
+                      onChange={(e) => setRuntimeFilter(e.target.value as RuntimeFilter)}
+                      className="min-h-[44px] rounded-lg border border-[var(--pf-border)] bg-[var(--pf-canvas)] px-3 py-2 text-sm text-[var(--pf-text-ink)] focus:border-[var(--pf-accent)] focus:outline-none"
+                    >
+                      <option value="over_1h">Length: &gt; 1 Hour (60m+)</option>
+                      <option value="over_2h">Length: &gt; 2 Hours (120m+)</option>
+                      <option value="all">Length: All Runtimes</option>
+                    </select>
+
                     <label htmlFor="sort-select" className="sr-only">
                       Sort movies
                     </label>

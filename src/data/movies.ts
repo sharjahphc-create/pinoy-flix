@@ -23,7 +23,7 @@ export const INITIAL_MOVIES: TagalogMovie[] = [
   },
   {
     id: 'four-sisters-and-a-wedding',
-    youtubeId: 'QQCMj4yeds0',
+    youtubeId: '1Ibe48SvM88',
     title: 'Four Sisters and a Wedding',
     year: 2013,
     runtimeMinutes: 120,
@@ -39,7 +39,7 @@ export const INITIAL_MOVIES: TagalogMovie[] = [
   },
   {
     id: 'one-more-chance',
-    youtubeId: 'b4b5sA4v7sU',
+    youtubeId: '712Nq_ZY-P8',
     title: 'One More Chance',
     year: 2007,
     runtimeMinutes: 117,
@@ -86,7 +86,7 @@ export const INITIAL_MOVIES: TagalogMovie[] = [
   },
   {
     id: 'haunted-forest',
-    youtubeId: 'CftT6RAa_N8',
+    youtubeId: '_Wx8jyoShNU',
     title: 'Haunted Forest',
     year: 2017,
     runtimeMinutes: 97,
@@ -130,19 +130,35 @@ export const INITIAL_MOVIES: TagalogMovie[] = [
     fallbackArt: DRAMA_STILL_ART,
   },
   {
-    id: 'barcelona-a-love-untold',
-    youtubeId: 'q6d6Tz7K1p8',
-    title: 'Barcelona: A Love Untold',
-    year: 2016,
-    runtimeMinutes: 131,
+    id: 'milan',
+    youtubeId: '7oaJrIDUfPo',
+    title: 'Milan',
+    year: 2004,
+    runtimeMinutes: 130,
     genre: 'Drama',
     director: 'Olivia M. Lamasan',
-    cast: ['Kathryn Bernardo', 'Daniel Padilla'],
+    cast: ['Claudine Barretto', 'Piolo Pascual', 'Ryan Eigenmann'],
     channelName: 'ABS-CBN Star Cinema',
     channelUrl: 'https://www.youtube.com/@ABSstarcinema',
     synopsis:
-      'Working odd jobs in Spain to support his family back home, Ely meets Mia—two young Filipinos carrying heavy pasts as they rebuild their lives in Barcelona.',
+      'In search of his missing wife in Italy, Lino crosses paths with Jenny, a guarded Filipino migrant working multiple jobs who opens her world to him.',
+    restored: true,
     fallbackArt: DRAMA_STILL_ART,
+  },
+  {
+    id: 'haunted-mansion',
+    youtubeId: 'fE9rYMvbMZ4',
+    title: 'Haunted Mansion',
+    year: 2015,
+    runtimeMinutes: 100,
+    genre: 'Horror',
+    director: 'Jun Lana',
+    cast: ['Janella Salvador', 'Iza Calzado', 'Janice de Belen', 'Jerome Ponce', 'Marlo Mortel'],
+    channelName: 'Regal Entertainment',
+    channelUrl: 'https://www.youtube.com/@RegalEntertainmentInc',
+    synopsis:
+      'A clairvoyant high school student joins a class retreat at an abandoned mansion, uncovering a tragic secret that awakens restless spirits.',
+    fallbackArt: THRILLER_STILL_ART,
   },
   {
     id: 'amazing-praybeyt-benjamin',
@@ -219,7 +235,15 @@ export function getYouTubeWatchUrl(youtubeId: string): string {
 }
 
 export function getYouTubeEmbedUrl(youtubeId: string): string {
-  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?rel=0&modestbranding=1`;
+  const params = new URLSearchParams({
+    rel: '0',
+    modestbranding: '1',
+    enablejsapi: '1',
+  });
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    params.set('origin', window.location.origin);
+  }
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?${params.toString()}`;
 }
 
 export function getYouTubeThumbnailUrl(youtubeId: string): string {

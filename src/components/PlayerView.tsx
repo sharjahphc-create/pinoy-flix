@@ -1,9 +1,16 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bookmark,
   BookmarkCheck,
+  CheckCircle2,
+  Eye,
+  EyeOff,
   ExternalLink,
+  FastForward,
+  Info,
   Play,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import {
@@ -11,8 +18,74 @@ import {
   getYouTubeEmbedUrl,
   getYouTubeWatchUrl,
 } from '../data/movies';
+import { useLocalStorage } from '../hooks/useLocalStorage';
+import {
+  fetchSponsorSegments,
+  formatTimestamp,
+  getCategoryLabel,
+  type SponsorSegment,
+} from '../services/sponsorBlock';
 import type { TagalogMovie } from '../types/movie';
 import { MovieArtwork } from './MovieArtwork';
+
+interface YouTubePlayerInstance {
+  getCurrentTime?: () => number;
+  getPlayerState?: () => number;
+  seekTo?: (seconds: number, allowSeekAhead: boolean) => void;
+  destroy?: () => void;
+}
+
+interface YouTubeNamespace {
+  Player: new (
+    elementId: string,
+    options: {
+      events?: {
+        onReady?: () => void;
+        onStateChange?: (event: { data: number }) => void;
+      };
+    },
+  ) => YouTubePlayerInstance;
+  PlayerState?: {
+    PLAYING: number;
+  };
+}
+
+declare global {
+  interface Window {
+    YT?: YouTubeNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+let ytApiPromise: Promise<YouTubeNamespace | null> | null = null;
+
+function loadYouTubeIframeApi(): Promise<YouTubeNamespace | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (ytApiPromise) return ytApiPromise;
+
+  ytApiPromise = new Promise((resolve) => {
+    const existingCallback = window.onYouTubeIframeAPIReady;
+    const timeout = window.setTimeout(() => resolve(window.YT ?? null), 5000);
+
+    window.onYouTubeIframeAPIReady = () => {
+      window.clearTimeout(timeout);
+      if (existingCallback) existingCallback();
+      resolve(window.YT ?? null);
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+    script.onerror = () => {
+      window.clearTimeout(timeout);
+      resolve(null);
+    };
+    document.head.appendChild(script);
+  });
+
+  return ytApiPromise;
+}
 
 interface PlayerViewProps {
   movie: TagalogMovie;
@@ -33,8 +106,125 @@ export function PlayerView({
   onBack,
   onDeleteCustom,
 }: PlayerViewProps) {
+  const [showDetails, setShowDetails] = useLocalStorage<boolean>(
+    'pinoyflix_player_details_v1',
+    false,
+  );
+  const [sponsorBlockEnabled, setSponsorBlockEnabled] = useLocalStorage<boolean>(
+    'pinoyflix_sponsorblock_v1',
+    true,
+  );
+  const [segments, setSegments] = useState<SponsorSegment[]>([]);
+  const [sbStatus, setSbStatus] = useState<'loading' | 'found' | 'none' | 'error'>(
+    'loading',
+  );
+  const [lastSkippedLabel, setLastSkippedLabel] = useState<string | null>(null);
+
+  const rawId = useId();
+  const iframeDomId = `pf-yt-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}-${movie.youtubeId}`;
+  const playerRef = useRef<YouTubePlayerInstance | null>(null);
+  const skippedUuidsRef = useRef<Set<string>>(new Set());
+  const segmentsRef = useRef<SponsorSegment[]>([]);
+  const sbEnabledRef = useRef<boolean>(sponsorBlockEnabled);
+
+  segmentsRef.current = segments;
+  sbEnabledRef.current = sponsorBlockEnabled;
+
   const embedUrl = getYouTubeEmbedUrl(movie.youtubeId);
   const watchUrl = getYouTubeWatchUrl(movie.youtubeId);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setSbStatus('loading');
+    setSegments([]);
+    setLastSkippedLabel(null);
+    skippedUuidsRef.current = new Set();
+
+    fetchSponsorSegments(movie.youtubeId, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setSegments(result.segments);
+          setSbStatus(result.status);
+        }
+      })
+      .catch(() => {
+        // Ignore aborted fetches
+      });
+
+    return () => controller.abort();
+  }, [movie.youtubeId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let pollTimer: number | null = null;
+
+    const startPolling = () => {
+      if (pollTimer !== null) return;
+      pollTimer = window.setInterval(() => {
+        const player = playerRef.current;
+        if (!player || !sbEnabledRef.current) return;
+        const currentTime = player.getCurrentTime?.();
+        if (typeof currentTime !== 'number' || !Number.isFinite(currentTime)) {
+          return;
+        }
+
+        for (const seg of segmentsRef.current) {
+          if (
+            currentTime >= seg.start &&
+            currentTime < seg.end - 0.5 &&
+            !skippedUuidsRef.current.has(seg.uuid)
+          ) {
+            skippedUuidsRef.current.add(seg.uuid);
+            player.seekTo?.(seg.end, true);
+            setLastSkippedLabel(
+              `Skipped ${getCategoryLabel(seg.category)} (${formatTimestamp(seg.start)}–${formatTimestamp(seg.end)})`,
+            );
+            break;
+          }
+        }
+      }, 500);
+    };
+
+    loadYouTubeIframeApi().then((YT) => {
+      if (cancelled || !YT?.Player) return;
+      const el = document.getElementById(iframeDomId);
+      if (!el) return;
+
+      playerRef.current = new YT.Player(iframeDomId, {
+        events: {
+          onReady: () => {
+            if (!cancelled) startPolling();
+          },
+          onStateChange: (event) => {
+            if (!cancelled && event.data === (YT.PlayerState?.PLAYING ?? 1)) {
+              startPolling();
+            }
+          },
+        },
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      if (pollTimer !== null) {
+        window.clearInterval(pollTimer);
+      }
+      try {
+        playerRef.current?.destroy?.();
+      } catch {
+        // Ignore player teardown errors
+      }
+      playerRef.current = null;
+    };
+  }, [iframeDomId]);
+
+  const handleManualJump = (seg: SponsorSegment) => {
+    skippedUuidsRef.current.add(seg.uuid);
+    playerRef.current?.seekTo?.(seg.end, true);
+    setLastSkippedLabel(
+      `Jumped past ${getCategoryLabel(seg.category)} to ${formatTimestamp(seg.end)}`,
+    );
+  };
 
   return (
     <section aria-label={`Now watching ${movie.title}`} className="space-y-6">
@@ -66,6 +256,24 @@ export function PlayerView({
             <span>{isSaved ? 'Saved in Watchlist' : 'Save to Watchlist'}</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setShowDetails((prev) => !prev)}
+            aria-pressed={showDetails}
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pf-accent)] ${
+              showDetails
+                ? 'border-[var(--pf-accent)] bg-[var(--pf-surface-subtle)] text-[var(--pf-accent)]'
+                : 'border-[var(--pf-border)] bg-[var(--pf-surface)] text-[var(--pf-text-ink)] hover:bg-[var(--pf-surface-subtle)]'
+            }`}
+          >
+            {showDetails ? (
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>{showDetails ? 'Hide Details' : 'Show Details'}</span>
+          </button>
+
           <a
             href={watchUrl}
             target="_blank"
@@ -90,10 +298,11 @@ export function PlayerView({
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className={`space-y-6 ${showDetails ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
           <div className="overflow-hidden rounded-xl border border-[var(--pf-border)] bg-black">
             <div className="aspect-video w-full">
               <iframe
+                id={iframeDomId}
                 key={movie.youtubeId}
                 src={embedUrl}
                 title={`${movie.title} — Full Tagalog Movie on YouTube`}
@@ -105,7 +314,30 @@ export function PlayerView({
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-6">
+          {lastSkippedLabel && (
+            <div
+              role="status"
+              className="flex items-center justify-between gap-3 rounded-lg border border-[var(--pf-border)] bg-[var(--pf-surface)] px-4 py-2.5 text-xs text-[var(--pf-text-ink)]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2
+                  className="h-4 w-4 text-[var(--pf-success)]"
+                  aria-hidden="true"
+                />
+                <span>{lastSkippedLabel}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setLastSkippedLabel(null)}
+                className="text-[var(--pf-text-muted)] hover:text-[var(--pf-text-ink)]"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {showDetails && (
+            <div className="rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-6">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--pf-text-muted)]">
               <span>{movie.genre}</span>
               <span aria-hidden="true">·</span>
@@ -117,7 +349,7 @@ export function PlayerView({
               {movie.restored && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[var(--pf-success)] font-medium">
+                  <span className="font-medium text-[var(--pf-success)]">
                     Digitally Restored
                   </span>
                 </>
@@ -125,7 +357,7 @@ export function PlayerView({
               {movie.isUserAdded && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[var(--pf-accent)] font-medium">
+                  <span className="font-medium text-[var(--pf-accent)]">
                     Added by You
                   </span>
                 </>
@@ -171,15 +403,94 @@ export function PlayerView({
               </div>
             </dl>
 
-            <p className="mt-5 border-t border-[var(--pf-border)] pt-4 text-xs text-[var(--pf-text-muted)]">
-              Playback is streamed directly from YouTube. If a rights holder restricts
-              embedded playback on external sites, use Open on YouTube above to watch
-              the full film on youtube.com.
-            </p>
-          </div>
+            <div className="mt-6 border-t border-[var(--pf-border)] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck
+                    className="h-4 w-4 text-[var(--pf-accent)]"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-sm font-semibold text-[var(--pf-text-ink)]">
+                    SponsorBlock Segment Skip (sponsor.ajay.app)
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={sponsorBlockEnabled}
+                  onClick={() => setSponsorBlockEnabled((prev) => !prev)}
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    sponsorBlockEnabled
+                      ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-accent-contrast)]'
+                      : 'border-[var(--pf-border)] bg-[var(--pf-canvas)] text-[var(--pf-text-muted)] hover:text-[var(--pf-text-ink)]'
+                  }`}
+                >
+                  <span>Auto-Skip: {sponsorBlockEnabled ? 'ON' : 'OFF'}</span>
+                </button>
+              </div>
+
+              {sbStatus === 'loading' ? (
+                <p className="mt-3 text-xs text-[var(--pf-text-muted)]">
+                  Checking SponsorBlock database for sponsor, promo, intro, and outro
+                  timestamps...
+                </p>
+              ) : sbStatus === 'found' ? (
+                <ul className="mt-3 divide-y divide-[var(--pf-border)] rounded-lg border border-[var(--pf-border)] bg-[var(--pf-canvas)]">
+                  {segments.map((seg) => (
+                    <li
+                      key={seg.uuid}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-[var(--pf-text-ink)]">
+                          {getCategoryLabel(seg.category)}
+                        </span>
+                        <span aria-hidden="true" className="text-[var(--pf-text-muted)]">
+                          ·
+                        </span>
+                        <span className="font-mono-tabular text-[var(--pf-text-muted)]">
+                          {formatTimestamp(seg.start)} – {formatTimestamp(seg.end)}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleManualJump(seg)}
+                        className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-[var(--pf-border)] bg-[var(--pf-surface)] px-2.5 py-1 text-xs font-medium text-[var(--pf-text-ink)] hover:border-[var(--pf-accent)] hover:text-[var(--pf-accent)]"
+                      >
+                        <FastForward className="h-3 w-3" aria-hidden="true" />
+                        <span>Skip to {formatTimestamp(seg.end)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : sbStatus === 'error' ? (
+                <p className="mt-3 text-xs text-[var(--pf-warning)]">
+                  Could not reach sponsor.ajay.app right now. Video playback continues
+                  normally.
+                </p>
+              ) : (
+                <p className="mt-3 text-xs text-[var(--pf-text-muted)]">
+                  No community SponsorBlock segments have been submitted for this film yet.
+                </p>
+              )}
+
+              <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[var(--pf-text-muted)]">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  SponsorBlock skips in-video sponsor reads, studio promos, intros, and
+                  outros when submitted by the community. YouTube&apos;s own pre-roll or
+                  mid-roll platform ads still require a browser ad-blocker extension or
+                  YouTube Premium.
+                </span>
+              </p>
+            </div>
+            </div>
+          )}
         </div>
 
-        <aside className="lg:col-span-4">
+        {showDetails && (
+          <aside className="lg:col-span-4">
           <div className="rounded-xl border border-[var(--pf-border)] bg-[var(--pf-surface)] p-5">
             <div className="flex items-center justify-between border-b border-[var(--pf-border)] pb-3">
               <h2 className="text-sm font-semibold text-[var(--pf-text-ink)]">
@@ -227,6 +538,7 @@ export function PlayerView({
             </ul>
           </div>
         </aside>
+        )}
       </div>
     </section>
   );

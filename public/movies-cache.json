@@ -1,0 +1,214 @@
+{
+  "updatedAt": "2026-12-30T11:47:51+00:00",
+  "minRuntimeMinutes": 61,
+  "count": 11,
+  "movies": [
+    {
+      "id": "yt-O0XWfShrtpM",
+      "youtubeId": "O0XWfShrtpM",
+      "title": "Malaya",
+      "year": 2020,
+      "runtimeMinutes": 102,
+      "genre": "Drama",
+      "director": "Concepcion Macatuno",
+      "cast": [
+        "Lovi Poe",
+        "Zanjoe Marudo"
+      ],
+      "channelName": "iWantTFC",
+      "channelUrl": "https://www.youtube.com/@iwant",
+      "synopsis": "Set in Puglia, Italy, an overseas Filipina and a charismatic fellow migrant find solace together while navigating undocumented life and uncertain futures.",
+      "restored": false
+    },
+    {
+      "id": "yt-SiZ1hDkjrno",
+      "youtubeId": "SiZ1hDkjrno",
+      "title": "I'm Drunk, I Love You",
+      "year": 2017,
+      "runtimeMinutes": 109,
+      "genre": "Romance",
+      "director": "JP Habac",
+      "cast": [
+        "Maja Salvador",
+        "Paulo Avelino",
+        "Dominic Roco",
+        "Jasmine Curtis-Smith"
+      ],
+      "channelName": "TBA Studios",
+      "channelUrl": "https://www.youtube.com/@TBAStudios",
+      "synopsis": "Days before college graduation, longtime best friends Carson and Dio take one last road trip to La Union—giving Carson one final chance to confess feelings kept secret for seven years.",
+      "restored": false
+    },
+    {
+      "id": "yt-_Wx8jyoShNU",
+      "youtubeId": "_Wx8jyoShNU",
+      "title": "Haunted Forest",
+      "year": 2017,
+      "runtimeMinutes": 110,
+      "genre": "Horror",
+      "director": "Ian Loreños",
+      "cast": [
+        "Jane Oineza",
+        "Jameson Blake",
+        "Maris Racal",
+        "Jon Lucas",
+        "Raymart Santiago"
+      ],
+      "channelName": "Regal Entertainment",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "A suspended police officer and his teenage daughter move to a quiet provincial town, only to confront a forest spirit stalking young women in the woods.",
+      "restored": false
+    },
+    {
+      "id": "yt-fE9rYMvbMZ4",
+      "youtubeId": "fE9rYMvbMZ4",
+      "title": "Haunted Mansion",
+      "year": 2015,
+      "runtimeMinutes": 100,
+      "genre": "Horror",
+      "director": "Jun Lana",
+      "cast": [
+        "Janella Salvador",
+        "Iza Calzado",
+        "Janice de Belen",
+        "Jerome Ponce",
+        "Marlo Mortel"
+      ],
+      "channelName": "Regal Entertainment",
+      "channelUrl": "https://www.youtube.com/@RegalEntertainmentInc",
+      "synopsis": "A clairvoyant high school student joins a class retreat at an abandoned mansion, uncovering a tragic secret that awakens restless spirits.",
+      "restored": false
+    },
+    {
+      "id": "yt-olCDmjgAFT0",
+      "youtubeId": "olCDmjgAFT0",
+      "title": "Beauty and the Bestie",
+      "year": 2015,
+      "runtimeMinutes": 112,
+      "genre": "Action",
+      "director": "Wenn V. Deramas",
+      "cast": [
+        "Vice Ganda",
+        "Coco Martin",
+        "James Reid",
+        "Nadine Lustre"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A secret agent recruits his estranged childhood best friend—a struggling photographer—to impersonate a kidnapped pageant contestant in an undercover mission.",
+      "restored": false
+    },
+    {
+      "id": "yt-w7VHBwKxmMQ",
+      "youtubeId": "w7VHBwKxmMQ",
+      "title": "The Amazing Praybeyt Benjamin",
+      "year": 2014,
+      "runtimeMinutes": 108,
+      "genre": "Action",
+      "director": "Wenn V. Deramas",
+      "cast": [
+        "Vice Ganda",
+        "Richard Yap",
+        "Alex Gonzaga",
+        "Bimby Aquino-Yap"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Unlikely hero Benjamin Santos VIII goes undercover as a nanny to protect a boy whose father holds the key to disarming a bomb threat across Paris and Manila.",
+      "restored": false
+    },
+    {
+      "id": "yt-4MunJeIJOxw",
+      "youtubeId": "4MunJeIJOxw",
+      "title": "It Takes a Man and a Woman",
+      "year": 2013,
+      "runtimeMinutes": 127,
+      "genre": "Romance",
+      "director": "Cathy Garcia-Molina",
+      "cast": [
+        "John Lloyd Cruz",
+        "Sarah Geronimo"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Two years after a painful breakup, Miggy and Laida cross paths again in the corporate world, forced to collaborate while confronting who they have become.",
+      "restored": false
+    },
+    {
+      "id": "yt-1Ibe48SvM88",
+      "youtubeId": "1Ibe48SvM88",
+      "title": "Four Sisters and a Wedding",
+      "year": 2013,
+      "runtimeMinutes": 120,
+      "genre": "Drama",
+      "director": "Cathy Garcia-Molina",
+      "cast": [
+        "Bea Alonzo",
+        "Toni Gonzaga",
+        "Angel Locsin",
+        "Shaina Magdayao",
+        "Enchong Dee"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Four estranged Salazar sisters reunite in Manila to talk their youngest brother out of a sudden marriage, uncovering long-buried family grievances along the way.",
+      "restored": true
+    },
+    {
+      "id": "yt-712Nq_ZY-P8",
+      "youtubeId": "712Nq_ZY-P8",
+      "title": "One More Chance",
+      "year": 2007,
+      "runtimeMinutes": 117,
+      "genre": "Romance",
+      "director": "Cathy Garcia-Molina",
+      "cast": [
+        "John Lloyd Cruz",
+        "Bea Alonzo",
+        "Derek Ramsay"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "After five years together, Popoy and Basha separate when Basha seeks room to grow—forcing both to test whether love can survive second chances.",
+      "restored": true
+    },
+    {
+      "id": "yt-7oaJrIDUfPo",
+      "youtubeId": "7oaJrIDUfPo",
+      "title": "Milan",
+      "year": 2004,
+      "runtimeMinutes": 130,
+      "genre": "Drama",
+      "director": "Olivia M. Lamasan",
+      "cast": [
+        "Claudine Barretto",
+        "Piolo Pascual",
+        "Ryan Eigenmann"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "In search of his missing wife in Italy, Lino crosses paths with Jenny, a guarded Filipino migrant working multiple jobs who opens her world to him.",
+      "restored": true
+    },
+    {
+      "id": "yt-iwWgHnPYENc",
+      "youtubeId": "iwWgHnPYENc",
+      "title": "Got 2 Believe",
+      "year": 2002,
+      "runtimeMinutes": 113,
+      "genre": "Romance",
+      "director": "Olivia M. Lamasan",
+      "cast": [
+        "Claudine Barretto",
+        "Rico Yan",
+        "Vhong Navarro",
+        "Dominic Ochoa",
+        "Nikki Valdez"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A hopeless romantic wedding planner and a cynical wedding photographer clash over a chaotic string of ceremonies before discovering an unexpected connection.",
+      "restored": true
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+name: Update Pinoy Flix Movie Cache
+
+on:
+  schedule:
+    # Runs automatically every day at 03:00 UTC (11:00 AM Manila time)
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cache-movies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run movie cache builder
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/cache_movies.py
+
+      - name: Commit updated cache if changed
+        run: |
+          if git diff --quiet public/movies-cache.json 2>/dev/null && [ -z "$(git status --porcelain public/movies-cache.json)" ]; then
+            echo "No changes to public/movies-cache.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/movies-cache.json
+          git commit -m "chore(cache): update full Tagalog movie cache"
+          git push

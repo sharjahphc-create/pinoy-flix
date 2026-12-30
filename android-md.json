@@ -1,0 +1,57 @@
+{
+  "appName": "Pinoy Flix",
+  "shortDescription": "compile all Full Tagalog Movies that are Hosted in youtube",
+  "packageName": "elisha.pinoyflix.app",
+  "status": "maintenance",
+  "stageChecklist": [
+    "plan_screens",
+    "plan_local_first",
+    "plan_no_auth",
+    "plan_no_monetization",
+    "dev_one_feature",
+    "dev_preserve_working",
+    "dev_states",
+    "dev_ask_deps",
+    "maint_fix_only",
+    "maint_protect_pkg",
+    "maint_protect_data",
+    "maint_deps_safe",
+    "maint_verify_ui",
+    "plan_github_actions",
+    "dev_responsive"
+  ],
+  "stageFocusNote": "",
+  "architecture": "MVVM",
+  "di": "Hilt",
+  "localData": "None (network only)",
+  "networking": "Retrofit + OkHttp",
+  "exportMode": "structured",
+  "detectedLibraries": [],
+  "decisions": {
+    "architecture": "confirmed",
+    "di": "confirmed",
+    "localData": "planned",
+    "networking": "planned",
+    "designSystem": "confirmed"
+  },
+  "designSystem": {
+    "categoryTemplate": "general",
+    "themeMode": "system",
+    "dynamicColor": false,
+    "higPreset": true,
+    "antiAiSlop": true,
+    "palettePreset": "studio-blue",
+    "includeColorKt": true,
+    "accentColor": "#3B5BDB"
+  },
+  "targetDevices": {
+    "phone": true,
+    "tablet": true,
+    "tv": false
+  },
+  "pointerFiles": {
+    "gemini": true,
+    "claude": false,
+    "copilot": false
+  }
+}

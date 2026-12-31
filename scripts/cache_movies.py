@@ -238,6 +238,10 @@ OFFICIAL_CHANNELS: list[dict[str, Any]] = [
         "handle": "@octoartsfilms",
     },
     {
+        "name": "TBA Studios",
+        "handle": "@TBAStudios",
+    },
+    {
         "name": "Cinema One",
         "handle": "@CinemaOne",
     },
@@ -249,7 +253,45 @@ OFFICIAL_CHANNELS: list[dict[str, Any]] = [
         "name": "FPJ Productions",
         "handle": "@fpjproductions",
     },
+    {
+        "name": "CineMo",
+        "handle": "@CineMo",
+    },
+    {
+        "name": "iWant",
+        "handle": "@iwant",
+    },
+    {
+        "name": "ABS-CBN Entertainment",
+        "handle": "@ABSCBNEntertainment",
+    },
 ]
+
+EXCLUDED_VIDEO_IDS: set[str] = {
+    "AhAxE6usNKg",  # Telugu Classic Cinema
+    "zDxtvcnw30Y",  # TeluguOne
+    "GYIn_zqSUn4",  # MovieSphere English action
+    "WJ-y4enj2oI",  # Duplicate Bar Boys
+    "UzvAKY6Xbno",  # Duplicate Bar Boys
+    "qiRllTy1j_A",  # Duplicate Bar Boys
+}
+
+EXCLUDED_CHANNEL_RE = re.compile(
+    r"\b(telugu|tamil|hindi|bollywood|kannada|malayalam|moviesphere|hollywood)\b",
+    re.IGNORECASE,
+)
+
+MOVIE_PLAYLIST_INCLUDE_RE = re.compile(
+    r"\b(full\s*movies?|full\s*length|superview|restored|free\s*movies?|classic\s*movies?|"
+    r"pinoy\s*movies?|tagalog\s*movies?|pelikula|cinema\s*classics?|watch\s*now)\b",
+    re.IGNORECASE,
+)
+
+MOVIE_PLAYLIST_SKIP_RE = re.compile(
+    r"\b(trailers?|teasers?|clips?|highlights?|ost|soundtrack|music|interviews?|"
+    r"behind\s*the\s*scenes|teleserye|episodes?|shorts|vlogs?|recaps?|reactions?)\b",
+    re.IGNORECASE,
+)
 
 SEARCH_QUERIES = [
     "ABS-CBN Star Cinema FULL MOVIE",
@@ -262,14 +304,14 @@ SEARCH_QUERIES = [
     "SOLAR WATCH NOW full movie",
     "ABS-CBN Entertainment Superview full movie",
     "TFC Superview full movie",
-    "Kip Oebanda Bar Boys full movie",
     "TBA Studios Full Movie",
     "Tagalog full movie restored",
 ]
 
 SKIP_TITLE_KEYWORDS = re.compile(
     r"\b(trailer|teaser|highlights|reaction|review|soundtrack|music video|behind the scenes|"
-    r"interview|mediacon|presscon|scene|clip|compilation|live stream|episode|part\s*\d+)\b",
+    r"interview|mediacon|presscon|scene|clip|compilation|live stream|episode|part\s*\d+|"
+    r"teleserye|marathon|full\s*episode)\b",
     re.IGNORECASE,
 )
 
@@ -794,10 +836,11 @@ def is_corrupted_entry(entry: dict[str, Any]) -> bool:
     return False
 
 
-def resolve_handle_uploads_playlist(yt_key: str, handle: str) -> str | None:
+def resolve_channel_info(yt_key: str, handle: str) -> tuple[str | None, str | None]:
+    """Return (channel_id, uploads_playlist_id) for a YouTube @handle."""
     clean_handle = handle.lstrip("@").strip()
     if not clean_handle:
-        return None
+        return (None, None)
     url = (
         "https://www.googleapis.com/youtube/v3/channels"
         f"?part=contentDetails&forHandle={urllib.parse.quote(clean_handle)}"
@@ -806,61 +849,130 @@ def resolve_handle_uploads_playlist(yt_key: str, handle: str) -> str | None:
     data = fetch_json(url, timeout=8)
     items = (data or {}).get("items") or []
     if not items:
-        return None
-    return (
-        ((items[0].get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads")
+        return (None, None)
+    item = items[0]
+    channel_id = item.get("id") or None
+    uploads_pl = (
+        ((item.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads")
         or None
     )
+    return (channel_id, uploads_pl)
+
+
+def discover_channel_movie_playlists(
+    yt_key: str,
+    channel_id: str,
+    max_playlists: int = 8,
+) -> list[str]:
+    """Find a studio's dedicated 'Full Movies' playlists (only 1 API quota unit)."""
+    url = (
+        "https://www.googleapis.com/youtube/v3/playlists"
+        f"?part=snippet&channelId={urllib.parse.quote(channel_id)}"
+        f"&maxResults=50&key={urllib.parse.quote(yt_key)}"
+    )
+    data = fetch_json(url, timeout=8)
+    matched: list[str] = []
+    for item in (data or {}).get("items") or []:
+        pl_id = str(item.get("id") or "").strip()
+        title = str((item.get("snippet") or {}).get("title") or "")
+        if not pl_id or not title:
+            continue
+        if MOVIE_PLAYLIST_SKIP_RE.search(title):
+            continue
+        if MOVIE_PLAYLIST_INCLUDE_RE.search(title):
+            matched.append(pl_id)
+            if len(matched) >= max_playlists:
+                break
+    return matched
 
 
 def fetch_playlist_video_ids(
     yt_key: str,
     playlist_id: str,
-    max_results: int = 25,
+    max_pages: int = 4,
+    require_movie_cue: bool = True,
 ) -> list[str]:
-    url = (
-        "https://www.googleapis.com/youtube/v3/playlistItems"
-        f"?part=snippet&playlistId={urllib.parse.quote(playlist_id)}"
-        f"&maxResults={max_results}&key={urllib.parse.quote(yt_key)}"
-    )
-    data = fetch_json(url, timeout=8)
+    """Paginate through a YouTube playlist (50 items/page = 1 quota unit per page)."""
     vids: list[str] = []
-    for item in (data or {}).get("items") or []:
-        snippet = item.get("snippet") or {}
-        raw_title = str(snippet.get("title") or "")
-        vid = str((snippet.get("resourceId") or {}).get("videoId") or "")
-        if not vid or not YOUTUBE_ID_RE.match(vid):
-            continue
-        if SKIP_TITLE_KEYWORDS.search(raw_title):
-            continue
-        if re.search(r"\bfull\s*movie\b|full\s*length|superview|restored", raw_title, re.IGNORECASE):
+    page_token: str | None = None
+    for _ in range(max_pages):
+        token_param = f"&pageToken={urllib.parse.quote(page_token)}" if page_token else ""
+        url = (
+            "https://www.googleapis.com/youtube/v3/playlistItems"
+            f"?part=snippet&playlistId={urllib.parse.quote(playlist_id)}"
+            f"&maxResults=50{token_param}&key={urllib.parse.quote(yt_key)}"
+        )
+        data = fetch_json(url, timeout=8)
+        if not data:
+            break
+        for item in data.get("items") or []:
+            snippet = item.get("snippet") or {}
+            raw_title = str(snippet.get("title") or "")
+            vid = str((snippet.get("resourceId") or {}).get("videoId") or "")
+            if not vid or not YOUTUBE_ID_RE.match(vid) or vid in EXCLUDED_VIDEO_IDS:
+                continue
+            if SKIP_TITLE_KEYWORDS.search(raw_title):
+                continue
+            if require_movie_cue and not re.search(
+                r"\bfull\s*movie\b|full\s*length|superview|restored",
+                raw_title,
+                re.IGNORECASE,
+            ):
+                continue
             vids.append(vid)
+        page_token = data.get("nextPageToken")
+        if not page_token:
+            break
     return vids
 
 
-def search_youtube_movies(yt_key: str, max_per_query: int = 12) -> list[dict[str, Any]]:
+def search_youtube_movies(yt_key: str, max_per_query: int = 25) -> list[dict[str, Any]]:
     discovered_ids: list[str] = []
     seen: set[str] = set()
 
     def register(vid: str) -> None:
-        if vid and YOUTUBE_ID_RE.match(vid) and vid not in seen:
+        if (
+            vid
+            and YOUTUBE_ID_RE.match(vid)
+            and vid not in seen
+            and vid not in EXCLUDED_VIDEO_IDS
+        ):
             seen.add(vid)
             discovered_ids.append(vid)
 
-    # 1. Pull directly from verified official channels and playlists
+    # 1. Pull deeply from verified official studios (dedicated Full Movie playlists + uploads)
     for ch in OFFICIAL_CHANNELS:
-        playlist_ids: list[str] = []
-        if ch.get("uploadsPlaylistId"):
-            playlist_ids.append(ch["uploadsPlaylistId"])
-        elif ch.get("handle"):
-            resolved = resolve_handle_uploads_playlist(yt_key, ch["handle"])
-            if resolved:
-                playlist_ids.append(resolved)
-        for extra_pl in ch.get("playlistIds") or []:
-            playlist_ids.append(extra_pl)
+        channel_id: str | None = ch.get("channelId")
+        uploads_pl: str | None = ch.get("uploadsPlaylistId")
+        if (not channel_id or not uploads_pl) and ch.get("handle"):
+            resolved_cid, resolved_uploads = resolve_channel_info(yt_key, ch["handle"])
+            channel_id = channel_id or resolved_cid
+            uploads_pl = uploads_pl or resolved_uploads
 
-        for pl_id in playlist_ids:
-            for vid in fetch_playlist_video_ids(yt_key, pl_id, max_results=25):
+        # Dedicated "Full Movies" playlists (explicit + auto-discovered)
+        movie_playlists: list[str] = list(ch.get("playlistIds") or [])
+        if channel_id:
+            for auto_pl in discover_channel_movie_playlists(yt_key, channel_id):
+                if auto_pl not in movie_playlists:
+                    movie_playlists.append(auto_pl)
+
+        for pl_id in movie_playlists:
+            for vid in fetch_playlist_video_ids(
+                yt_key,
+                pl_id,
+                max_pages=6,
+                require_movie_cue=False,
+            ):
+                register(vid)
+
+        # General studio uploads playlist (paginated 5 pages = 250 latest uploads)
+        if uploads_pl:
+            for vid in fetch_playlist_video_ids(
+                yt_key,
+                uploads_pl,
+                max_pages=5,
+                require_movie_cue=True,
+            ):
                 register(vid)
 
     # 2. Supplement with targeted searches (CineMo, ABS-CBN/TFC Superview, indie filmmakers)
@@ -874,8 +986,12 @@ def search_youtube_movies(yt_key: str, max_per_query: int = 12) -> list[dict[str
         data = fetch_json(url, timeout=8)
         for item in (data or {}).get("items") or []:
             vid = (item.get("id") or {}).get("videoId")
-            raw_title = (item.get("snippet") or {}).get("title") or ""
-            if not vid or not YOUTUBE_ID_RE.match(vid) or vid in seen:
+            snippet = item.get("snippet") or {}
+            raw_title = snippet.get("title") or ""
+            ch_title = str(snippet.get("channelTitle") or "")
+            if not vid or not YOUTUBE_ID_RE.match(vid) or vid in seen or vid in EXCLUDED_VIDEO_IDS:
+                continue
+            if EXCLUDED_CHANNEL_RE.search(ch_title):
                 continue
             if SKIP_TITLE_KEYWORDS.search(raw_title):
                 continue
@@ -899,7 +1015,14 @@ def search_youtube_movies(yt_key: str, max_per_query: int = 12) -> list[dict[str
             status = item.get("status") or {}
             if status.get("embeddable") is False:
                 continue
+            if status.get("privacyStatus") and status.get("privacyStatus") != "public":
+                continue
+            ch_title = str(snippet.get("channelTitle") or "YouTube")
+            if EXCLUDED_CHANNEL_RE.search(ch_title):
+                continue
             raw_title = str(snippet.get("title") or "")
+            if SKIP_TITLE_KEYWORDS.search(raw_title):
+                continue
             iso_dur = str(content.get("duration") or "")
             runtime = parse_iso_duration_minutes(iso_dur)
             if not vid or not runtime or runtime <= 60:
@@ -916,7 +1039,7 @@ def search_youtube_movies(yt_key: str, max_per_query: int = 12) -> list[dict[str
                     "genre": map_genre(raw_title) or None,
                     "director": "",
                     "cast": [],
-                    "channelName": str(snippet.get("channelTitle") or "YouTube"),
+                    "channelName": ch_title,
                     "channelUrl": f"https://www.youtube.com/watch?v={vid}",
                     "synopsis": "",
                     "restored": restored,
@@ -986,6 +1109,12 @@ def main() -> int:
     recleaned = 0
 
     for vid, entry in catalog.items():
+        if vid in EXCLUDED_VIDEO_IDS or EXCLUDED_CHANNEL_RE.search(
+            str(entry.get("channelName") or "")
+        ):
+            pruned += 1
+            continue
+
         corrupted = is_corrupted_entry(entry)
         oembed = None
 
@@ -1024,7 +1153,11 @@ def main() -> int:
             ) or existing_yr == 1980:
                 entry["year"] = None
 
-        title_year = entry.get("year") if isinstance(entry.get("year"), int) else None
+        title_year = (
+            entry.get("year")
+            if isinstance(entry.get("year"), int) and entry.get("year", 0) > 1900
+            else None
+        )
         needs_enrichment = (
             corrupted
             or not entry.get("synopsis")
@@ -1053,7 +1186,7 @@ def main() -> int:
             "id": f"yt-{vid}",
             "youtubeId": vid,
             "title": str(entry.get("title") or "Untitled Film"),
-            "year": int(year_val) if isinstance(year_val, int) else dt.date.today().year,
+            "year": int(year_val) if isinstance(year_val, int) and year_val > 1900 else 0,
             "runtimeMinutes": int(runtime) if isinstance(runtime, int) and runtime > 60 else 100,
             "genre": genre_val,
             "director": str(entry.get("director") or "Independent Release"),

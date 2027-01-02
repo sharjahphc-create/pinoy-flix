@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-01T10:56:37+00:00",
+  "updatedAt": "2027-01-02T10:11:34+00:00",
   "minRuntimeMinutes": 61,
   "matchThreshold": 0.7,
-  "count": 831,
+  "count": 844,
   "movies": [
     {
       "id": "yt-u4RXUo-0ax8",
@@ -495,6 +495,24 @@
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/fnx72YYKZKouGcdn1lOomK2xXb8.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/wehnZqeBMMuk5bWQjxmbbvq0xjT.jpg"
+    },
+    {
+      "id": "yt-tvZ71jcF80I",
+      "youtubeId": "tvZ71jcF80I",
+      "title": "Alaga",
+      "year": 2024,
+      "runtimeMinutes": 114,
+      "genre": "Drama",
+      "director": "Nicole Rosacay",
+      "cast": [
+        "Jansen Magpusao",
+        "Madeleine Nicolas"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Gloria, a middle-aged seamstress, and her son Bayani live in the House, a structure in constant decay. As Bayani’s birthday approaches, mother, son, and the House are forced to confront their innermost desires.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/ndnJwl8hhanrxDbDfZDjCNQnOFM.jpg"
     },
     {
       "id": "yt-9JE6RHw7DxE",
@@ -1279,6 +1297,28 @@
       "backdropUrl": "https://image.tmdb.org/t/p/w780/pZtwqeas1d1rchtVgR8RDuJr0b3.jpg"
     },
     {
+      "id": "yt-g8j8zxXQ3kk",
+      "youtubeId": "g8j8zxXQ3kk",
+      "title": "Quezon's Game",
+      "year": 2019,
+      "runtimeMinutes": 125,
+      "genre": "Drama",
+      "director": "Matthew Rosen",
+      "cast": [
+        "Raymond Bagatsing",
+        "Rachel Alejandro",
+        "Kate Alejandrino",
+        "David Bianco",
+        "Jennifer Blair-Bianco"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "The film centers around Philippine President Manuel L. Quezon and his plan to shelter Jews in the Philippines who were fleeing from Nazi Germany during the World War II era.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/hMYlI03yyJK8X0HseIIDaXHBlhc.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/7Gjr7jiqwQIg48TwHWb7m8LPczC.jpg"
+    },
+    {
       "id": "yt-leREl6v46eI",
       "youtubeId": "leREl6v46eI",
       "title": "Papa Pogi",
@@ -1542,7 +1582,7 @@
       "youtubeId": "P4Z35yOKM-U",
       "title": "The Hows of Us",
       "year": 2018,
-      "runtimeMinutes": 117,
+      "runtimeMinutes": 114,
       "genre": "Drama",
       "director": "Cathy Garcia-Sampana",
       "cast": [
@@ -3033,6 +3073,28 @@
       "backdropUrl": "https://image.tmdb.org/t/p/w780/d8ubvqYoYKlnWyrTPmJd6A9Gv7m.jpg"
     },
     {
+      "id": "yt-iP3rqlJyvHc",
+      "youtubeId": "iP3rqlJyvHc",
+      "title": "Buy Now, Die Later",
+      "year": 2015,
+      "runtimeMinutes": 118,
+      "genre": "Comedy",
+      "director": "Randolph Longjas",
+      "cast": [
+        "Vhong Navarro",
+        "Alex Gonzaga",
+        "Rayver Cruz",
+        "John Lapus",
+        "TJ Trinidad"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Story about five people who wanted something so badly that they’ll do anything, even to deal with the devil. As they finally get what they want, no one has mentioned that their dream will cost them their lives.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/sDdVvJIa8LhzhjjpxBhQdqFnnoD.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/m9MOQwOAoF25Zv0JRnohVYCIq21.jpg"
+    },
+    {
       "id": "yt-olCDmjgAFT0",
       "youtubeId": "olCDmjgAFT0",
       "title": "Beauty and the Bestie",
@@ -3276,7 +3338,7 @@
       "youtubeId": "3dqZTpWBUT4",
       "title": "Ronda",
       "year": 2014,
-      "runtimeMinutes": 75,
+      "runtimeMinutes": 74,
       "genre": "Drama",
       "director": "Nick Olanka",
       "cast": [
@@ -3510,6 +3572,28 @@
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/28JtFSXKs0TLG34Th5rmi9Z25fF.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/lOzgDdTb5GsIm3JfnEdlESrJmYF.jpg"
+    },
+    {
+      "id": "yt-r_wDKZ3MUoM",
+      "youtubeId": "r_wDKZ3MUoM",
+      "title": "Why Your Crush Doesn't Have a Crush on You?",
+      "year": 2013,
+      "runtimeMinutes": 100,
+      "genre": "Comedy",
+      "director": "Joyce E. Bernal",
+      "cast": [
+        "Kim Chiu",
+        "Xian Lim",
+        "Ramon Bautista",
+        "Pokwang",
+        "Tonton Gutierrez"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Sandy Veloso is a modern-day ugly duckling who is obsessed with her boyfriend. After being dumped by her beau, Sandy is left to ponder why she feels unwanted. Matters turn worse for Sandy when she gets laid off from the company she is working at.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/vpII2VSNUIz7Jdaf4vklZGXLEGm.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/9by62xqLDr9TS2D2ut1xfBH5f7v.jpg"
     },
     {
       "id": "yt-ydhBX_Ii3es",
@@ -3896,6 +3980,28 @@
       "backdropUrl": "https://image.tmdb.org/t/p/w780/4yVHXS5aqcndvUyB2z0ptme0xYg.jpg"
     },
     {
+      "id": "yt-arg84VL3r5I",
+      "youtubeId": "arg84VL3r5I",
+      "title": "One More Try",
+      "year": 2012,
+      "runtimeMinutes": 100,
+      "genre": "Drama",
+      "director": "Ruel S. Bayani",
+      "cast": [
+        "Angel Locsin",
+        "Angelica Panganiban",
+        "Dingdong Dantes",
+        "Zanjoe Marudo",
+        "Miguel Vergara"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "After her son becomes critically ill, Grace seeks help from his successful father, whose new wife encourages him to help until all treatments fail, leaving no options but to produce a biological sibling.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/udfJwyrTcvNfq3pdYFKg7G1jTnj.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/asMPAErCSvyqATCbmWfSkP5Bt0d.jpg"
+    },
+    {
       "id": "yt-_c3o_ALQETI",
       "youtubeId": "_c3o_ALQETI",
       "title": "Moron 5 and the Crying Lady",
@@ -4073,7 +4179,7 @@
       "youtubeId": "EzkWRK1fQ0I",
       "title": "Shake, Rattle & Roll 13",
       "year": 2011,
-      "runtimeMinutes": 145,
+      "runtimeMinutes": 122,
       "genre": "Drama",
       "director": "Chris Martinez",
       "cast": [
@@ -4415,6 +4521,28 @@
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w500/rwxlKI5Sat1HbZVY6Bh9rENEIhC.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/dueveRFwU0Pc8OJlq5ZdJ0MgNXj.jpg"
+    },
+    {
+      "id": "yt-0Qy1kkLMqo0",
+      "youtubeId": "0Qy1kkLMqo0",
+      "title": "Cinco",
+      "year": 2010,
+      "runtimeMinutes": 111,
+      "genre": "Horror",
+      "director": "Cathy Garcia-Sampana",
+      "cast": [
+        "Kristel Moreno",
+        "Jodi Sta. Maria",
+        "Maja Salvador",
+        "Mariel Rodriguez",
+        "Pokwang"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A creative horror movie made up of five unique short films tied together by a similar theme.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/5TcYBdDTaPnsuPQsYFBciZetV2Q.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/vF0gRkJ586bnCRCFZoU30plADPE.jpg"
     },
     {
       "id": "yt-zK81Ze2UXAQ",
@@ -5583,8 +5711,8 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/5lHwN5qG1OFer8NEEflYdmsuiXt.jpg"
     },
     {
-      "id": "yt-huyvO8QitmE",
-      "youtubeId": "huyvO8QitmE",
+      "id": "yt-arUaCedjqZ4",
+      "youtubeId": "arUaCedjqZ4",
       "title": "Buhay Kamao",
       "year": 2001,
       "runtimeMinutes": 117,
@@ -5930,6 +6058,28 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/fNZA3dhULaGWfY7WpMCk3VPJsAj.jpg"
     },
     {
+      "id": "yt-NspYMpbEsS8",
+      "youtubeId": "NspYMpbEsS8",
+      "title": "Daddy O! Baby O!",
+      "year": 2000,
+      "runtimeMinutes": 95,
+      "genre": "Drama",
+      "director": "Eric Quizon",
+      "cast": [
+        "Dolphy",
+        "Serena Dalrymple",
+        "Angel Aquino",
+        "Gloria Romero",
+        "Roldan Aquino"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "A middle aged bachelor Mario spent his life taking care of his eccentric sister Brenda. He sells goodies in a mobile cart for a living. His daily routine gets a sudden turnaround when his dying friend Arnold made him promise to take care of his daughter Ana. But Ana is not just an ordinary little girl, despite her angelic look; she is cunning and mischievous who is in search of her estranged mother. Mario and Ana agreed that they would earn money to look for Ana’s mother in Cebu, but Ana should tame down. Mario performs his new task as a father to the orphan child in a very unconventional way. But through the help of a beautiful teacher named Maribel, he would always keep things going.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/iUhmYwjIhvnVMrNx3Gxj2NT52KX.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/2qjQF5JQ3jCbCyXTj07G69OBtRE.jpg"
+    },
+    {
       "id": "yt-TvY-au8qDmA",
       "youtubeId": "TvY-au8qDmA",
       "title": "Burador (Ang babaing sugo)",
@@ -6095,6 +6245,27 @@
       "synopsis": "Filipino film directed by Jose N. Carreon. Starring Lito Lapid and Ara Mina.",
       "restored": false,
       "posterUrl": "https://image.tmdb.org/t/p/w500/AnboWqOfMU1qjEBsaQpWd7iluiQ.jpg"
+    },
+    {
+      "id": "yt-qv53_v7c9AY",
+      "youtubeId": "qv53_v7c9AY",
+      "title": "Tar-San",
+      "year": 1999,
+      "runtimeMinutes": 90,
+      "genre": "Comedy",
+      "director": "Efren Jarlego",
+      "cast": [
+        "Redford White",
+        "Carding Castro",
+        "Bernadette Allyson",
+        "Ramon Christopher",
+        "Baron Geisler"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Taking their being fallen from the sky as the gods' omen, the babies christened as Tar and are declared heir to the chieftainship of the Agatao tribe. The tribe looks forward to Tar and San's succession, for both are amiable and magnanimous to them; but since the chieftain's evil nephew Sabukot also stakes his claim on the throne, the Agatao chieftainship becomes a prize the claimants have to win. Adventuress Jessie and her team enter the scene, declaring Tar and San to be the long-estranged grandsons of rich philanthropist Gerardo Elizondo. Tar and San are taken to the city to learn the ways of the place they are meant to belong, but no matter how hard they try to adapt, the two cannot resist the call of the wild.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/taSkvgqPn7yX7s5zcaPGD49EE5P.jpg"
     },
     {
       "id": "yt-W79s7TVQFu0",
@@ -7127,7 +7298,7 @@
       "year": 1997,
       "runtimeMinutes": 90,
       "genre": "Action",
-      "director": "Phillip Ko Fai",
+      "director": "Teddy Gomez",
       "cast": [
         "Monsour Del Rosario",
         "Anjanette Abayari",
@@ -7653,6 +7824,28 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/kFn1w71khMRAhog3outCwlUEtJQ.jpg"
     },
     {
+      "id": "yt-E1n7t4Uz9yo",
+      "youtubeId": "E1n7t4Uz9yo",
+      "title": "Oki Doki Doc",
+      "year": 1996,
+      "runtimeMinutes": 112,
+      "genre": "Comedy",
+      "director": "Efren Jarlego",
+      "cast": [
+        "Aga Muhlach",
+        "Babalu",
+        "Carmina Villarroel",
+        "Jimmy Santos",
+        "Claudine Barretto"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Veterinarian Doc Aga rents a detached house in the compound of Babsy. Living with him are his bumbling assistant Godo and his niece, Camille. Babsy is very much against the relationship of Doc Aga with his daughter Alex.  In this movie spin-off of the popular 90s sitcom of the same name, Doc Aga finds himself caught in the middle of a diamond smuggling scheme and tries to help his undercover agent friend capture the culprit.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/xncbDk1iG8NJmRaXZLDlussm2XP.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/fgu5ynSYqEz3kGcG9Igpeg9rGPd.jpg"
+    },
+    {
       "id": "yt-bhmrWDRvTfA",
       "youtubeId": "bhmrWDRvTfA",
       "title": "Neber 2-Geder COMEDY",
@@ -8151,6 +8344,28 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/pWvsFGCBjiMTAhESdnu0tmyPRqB.jpg"
     },
     {
+      "id": "yt--wVfOFfW_wI",
+      "youtubeId": "-wVfOFfW_wI",
+      "title": "Wanted: Perfect Father",
+      "year": 1995,
+      "runtimeMinutes": 116,
+      "genre": "Drama",
+      "director": "Efren Jarlego",
+      "cast": [
+        "Dolphy",
+        "Dawn Zulueta",
+        "Edu Manzano",
+        "Babalu",
+        "Sarah Jane Abad"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "With the arrival of Lily and her two children, the new neighbors, Roy, a company employee, decides to look after them.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/iaRfCuTxxTsNiOgArKqGGceDLCx.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/S1dtu2r48Ilpi4FWMWhNwYwoZw.jpg"
+    },
+    {
       "id": "yt-jE0M9byFWIM",
       "youtubeId": "jE0M9byFWIM",
       "title": "The Jessica Alfaro Story",
@@ -8333,6 +8548,27 @@
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w500/m57AScBy0U3JJr6Q9AAcRq9ecO2.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/sFX35CfPy4rKL9DBdCBcBHPZj6U.jpg"
+    },
+    {
+      "id": "yt-Nv7wbW5zIgM",
+      "youtubeId": "Nv7wbW5zIgM",
+      "title": "Home Sic Home",
+      "year": 1995,
+      "runtimeMinutes": 123,
+      "genre": "Romance",
+      "director": "Efren Jarlego",
+      "cast": [
+        "Dolphy",
+        "Dina Bonnevie",
+        "Babalu",
+        "Eric Quizon",
+        "Panchito"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Berto is secretly in love with his neighbor Melanie, who hates him because of her constant unpleasant encounters with him. One day, Berto’s son’s petition to send him in the US has been approved, while Melanie also gets a visa to the US and plans to work as a teacher abroad. Meanwhile, Berto’s friend Robin also wins a ticket to fly abroad, so Berto and Robin fly together. Melanie always hates the times she bumps with Berto, who is intentionally snooping her. But on a particular day, Berto and Robin saves Melanie from the hands of sexual abusers who try to make a move on her. Melanie begins to appreciate Berto in a different light. The two became closer to each other when they were pressed in a situation that would send Melanie home, and would risk the life of Berto’s grandson. Melanie and Berto pretend as couple and the US immigration’s constant checking makes them stay closer than ever.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/fkXd4kd2ovBr5yH7hZmxPrTCj7F.jpg"
     },
     {
       "id": "yt-BEGBxQxWM68",
@@ -9662,7 +9898,7 @@
       "year": 1992,
       "runtimeMinutes": 106,
       "genre": "Action",
-      "director": "Rogelio Salvador",
+      "director": "Toto Natividad",
       "cast": [
         "Lito Lapid",
         "Roldan Aquino",
@@ -10881,28 +11117,6 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/rpCo8I7eXvJFd7DlbzQ1SkgC6bc.jpg"
     },
     {
-      "id": "yt-BY8Sn5A0jMY",
-      "youtubeId": "BY8Sn5A0jMY",
-      "title": "Estudyante Blues",
-      "year": 1989,
-      "runtimeMinutes": 99,
-      "genre": "Drama",
-      "director": "Mike Relon Makiling",
-      "cast": [
-        "Gelli De Belen",
-        "Vina Morales",
-        "Lilet",
-        "Sharmaine Arnaiz",
-        "Michelle Ann Lopez"
-      ],
-      "channelName": "VIVA Films",
-      "channelUrl": "https://www.youtube.com/@VIVAFilms",
-      "synopsis": "A story about eight young men who are currently studying in high school. As adolescents trying to experiment on new things, they face different adventures on discovering love, sex and women.Together with their escapades, they also deal with common problems that teenagers face at that certain point in their lives, grades, family and other personal problems and how to cope with all of them.",
-      "restored": false,
-      "posterUrl": "https://image.tmdb.org/t/p/w500/e3eVPac9mo7wlN6IHtZ6fVu9d0y.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w780/8Wmb0Ns4MWXxkWiERVfPpsh6F5n.jpg"
-    },
-    {
       "id": "yt-gODTsjt_7OA",
       "youtubeId": "gODTsjt_7OA",
       "title": "Eagle Squad",
@@ -11618,6 +11832,28 @@
       "posterUrl": "https://image.tmdb.org/t/p/w500/aO099uWyWMzStalL7MtOnZxPxp0.jpg"
     },
     {
+      "id": "yt-TxENvTIeQXo",
+      "youtubeId": "TxENvTIeQXo",
+      "title": "My Bugoy Goes to Congress",
+      "year": 1987,
+      "runtimeMinutes": 138,
+      "genre": "Comedy",
+      "director": "Jett C. Espiritu",
+      "cast": [
+        "Dolphy",
+        "Nora Aunor",
+        "Panchito",
+        "Rachel Ann Wolfe",
+        "Paquito Diaz"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "A simple man runs for Congress with hilarious consequences.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/loznxMXQf9Uy6Q8s3w0X5Yqh6vm.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/pLHI5M7lk4VJhR6NsXEFCuYp00U.jpg"
+    },
+    {
       "id": "yt-K33FhSpskRw",
       "youtubeId": "K33FhSpskRw",
       "title": "Maging Akin Ka Lamang",
@@ -11997,6 +12233,28 @@
       "backdropUrl": "https://image.tmdb.org/t/p/w780/6z67fEul0YUsfR6j6UgL6P8VPsJ.jpg"
     },
     {
+      "id": "yt-htU0gpBn7-8",
+      "youtubeId": "htU0gpBn7-8",
+      "title": "Captain Barbell",
+      "year": 1986,
+      "runtimeMinutes": 107,
+      "genre": "Action",
+      "director": "Leroy Salvador",
+      "cast": [
+        "Edu Manzano",
+        "Herbert Bautista",
+        "Sharon Cuneta",
+        "Dina Bonnevie",
+        "Beth Bautista"
+      ],
+      "channelName": "ABS-CBN Star Cinema",
+      "channelUrl": "https://www.youtube.com/@ABSstarcinema",
+      "synopsis": "Thin and awkward Teng-Teng gets a magic barbell as a reward for his good deed. It turns him into a muscular and powerful Captain Barbell, a superhero who fights the forces of evil.",
+      "restored": true,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/ta9G2KqkAmnd61R2YxY23txcd9S.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w780/6z67fEul0YUsfR6j6UgL6P8VPsJ.jpg"
+    },
+    {
       "id": "yt-GDt98S7rnS8",
       "youtubeId": "GDt98S7rnS8",
       "title": "Bukas Uulan ng Bala",
@@ -12204,6 +12462,23 @@
       "restored": true,
       "posterUrl": "https://image.tmdb.org/t/p/w500/t9E1ACNaePYbsFZP4SnoqeHwjWR.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w780/giOqy8kMpOJFVC821Y2vVsAYL1c.jpg"
+    },
+    {
+      "id": "yt-4PbJCmhqMJI",
+      "youtubeId": "4PbJCmhqMJI",
+      "title": "Rustico Acuzar: Waray",
+      "year": 1985,
+      "runtimeMinutes": 89,
+      "genre": "Action",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "CineMo",
+      "channelUrl": "https://www.youtube.com/@cinemochannel",
+      "synopsis": "Rustico Acuzar: Waray: Directed by Tony Y. Reyes. With Baldo Marro, Ramon Revilla, Ace Vergel, Jess Lapid Jr.",
+      "restored": false,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/1pZVwJ1Fe7TNeQk0rpzvcUnUK1Y.jpg"
     },
     {
       "id": "yt-knLz8IS59A0",
@@ -16287,6 +16562,22 @@
       "restored": false
     },
     {
+      "id": "yt-NUu0W-q8BPM",
+      "youtubeId": "NUu0W-q8BPM",
+      "title": "Cordora",
+      "year": 0,
+      "runtimeMinutes": 110,
+      "genre": "Drama",
+      "director": "Independent Release",
+      "cast": [
+        "Featured Filipino Cast"
+      ],
+      "channelName": "OctoArts Films",
+      "channelUrl": "https://www.youtube.com/@octoartsfilms",
+      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
+      "restored": true
+    },
+    {
       "id": "yt-pf-9L6gJpWE",
       "youtubeId": "pf-9L6gJpWE",
       "title": "Codename Bomba",
@@ -16324,22 +16615,6 @@
       "title": "Cinesilip",
       "year": 0,
       "runtimeMinutes": 81,
-      "genre": "Drama",
-      "director": "Independent Release",
-      "cast": [
-        "Featured Filipino Cast"
-      ],
-      "channelName": "CineMo",
-      "channelUrl": "https://www.youtube.com/@cinemochannel",
-      "synopsis": "Full-length Tagalog movie hosted on YouTube.",
-      "restored": false
-    },
-    {
-      "id": "yt-nubjxw9Nqv4",
-      "youtubeId": "nubjxw9Nqv4",
-      "title": "Cinesilip",
-      "year": 0,
-      "runtimeMinutes": 86,
       "genre": "Drama",
       "director": "Independent Release",
       "cast": [
@@ -16431,11 +16706,11 @@
       "restored": false
     },
     {
-      "id": "yt-BqmZQAzEzMg",
-      "youtubeId": "BqmZQAzEzMg",
+      "id": "yt-ZQ9Q-Z48L78",
+      "youtubeId": "ZQ9Q-Z48L78",
       "title": "Cinesilip",
       "year": 0,
-      "runtimeMinutes": 71,
+      "runtimeMinutes": 73,
       "genre": "Drama",
       "director": "Independent Release",
       "cast": [
